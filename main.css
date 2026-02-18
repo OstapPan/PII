@@ -6,12 +6,17 @@ body {
 
 /* Header */
 header {
-    position:static;
-    background-color: grey;
-    
-    height: 25px;
-    line-height: 25px;
-    font-weight: bold;
+     display: flex;
+    align-items:center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: #a5a3a3be;
+    color: white;
+}
+#Icons{
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 #HeaderText{
     color: rgba(250, 250, 250, 0.667);
@@ -33,7 +38,7 @@ header {
 .Windows {
     position: fixed;
     top: 50%;
-    left: 50%;
+    
   display: none;
     background: white;
     padding: 25px;
@@ -57,44 +62,36 @@ opacity: 100;
     width: 30px;
     height: 30px;
 } 
-#AcountImg{
-    width: 20px;
-    position:absolute;
-    background: transparent;
-    margin-top: 2px;
-    padding-left: 90%;
-     background: none ;
 
+#MessageIcon {
+    width: 24px;
+    cursor: pointer;
 }
-#MessageIcon{
-    background: none ;
-    width: 20px;
-    position:absolute;
-    margin-top: 2px;
-    padding-left: 85%;
-    margin-right: 2px;
-    background: inherit;
-    
-}
-#MessageWrap{
+#MessageWrap {
     position: relative;
-
+    margin-right: 10px;
 }
 #StudentsRef{
     color: inherit;
 
 }
 #MessageWrap::after {
-    content: ""; 
-    position:absolute;
-    top: 0;        /* вертикальне розташування */
-    right: 0;
+    content: "";
+    position: absolute;
+    top: -3px;
+    right: -3px;
     width: 10px;
     height: 10px;
     background: red;
     border-radius: 50%;
-    box-shadow: 0 0 5px red;
+    box-shadow: 0 0 6px red;
     animation: pulse 1s infinite;
+}
+
+/* Аватар */
+#AcountImg {
+    width: 24px;
+    cursor: pointer;
 }
 
 @keyframes pulse {
