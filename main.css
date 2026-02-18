@@ -1,0 +1,197 @@
+/* Загальні стилі */
+body {
+    font-family: Arial, sans-serif;
+   
+}
+
+/* Header */
+header {
+    position:static;
+    background-color: grey;
+    
+    height: 25px;
+    line-height: 25px;
+    font-weight: bold;
+}
+#HeaderText{
+    color: rgba(250, 250, 250, 0.667);
+    
+    text-align: left;
+}
+#overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    opacity: 0;
+    visibility: hidden;
+    transition: .3s;
+    z-index: 10;
+    
+  display: none;
+}
+
+.Windows {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+  display: none;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 0 25px rgba(0,0,0,.4);
+    opacity: 0;
+    visibility: hidden;
+    transition: .3s;
+    z-index: 11;
+}
+.Windows.active,
+#overlay.active {
+    display: block;
+    visibility: visible;
+opacity: 100;
+ 
+}
+.tableBth{
+    position:sticky;
+    text-align: auto;
+    width: 30px;
+    height: 30px;
+} 
+#AcountImg{
+    width: 20px;
+    position:absolute;
+    background: transparent;
+    margin-top: 2px;
+    padding-left: 90%;
+     background: none ;
+
+}
+#MessageIcon{
+    background: none ;
+    width: 20px;
+    position:absolute;
+    margin-top: 2px;
+    padding-left: 85%;
+    margin-right: 2px;
+    background: inherit;
+    
+}
+#MessageWrap{
+    position: relative;
+
+}
+#StudentsRef{
+    color: inherit;
+
+}
+#MessageWrap::after {
+    content: ""; 
+    position:absolute;
+    top: 0;        /* вертикальне розташування */
+    right: 0;
+    width: 10px;
+    height: 10px;
+    background: red;
+    border-radius: 50%;
+    box-shadow: 0 0 5px red;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.5);
+        
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+.Pages{
+    display: flex;
+    justify-content: center;
+    margin: 5px;
+    column-gap: 2px;
+    
+}
+
+.box{
+    width: 30px;
+    height: 20px;
+    border: grey solid;
+    border-width: 1px;
+    background-color: inherit;
+}
+.box:hover,#Addbth:hover{
+    background: rgb(215, 215, 215) ;
+    border: black solid;
+    border-width: 1px;
+}
+/* Заголовок */
+h3 {
+    margin: 10px 0;
+    
+    text-align: center;
+}
+
+/* Кнопки */
+
+.Controler{
+    padding: 4px 8px;
+    font-size: 14px;
+   
+}
+#Addbth{
+    margin-bottom: 5px;
+    width: 50px;
+    height: 30px;
+    position: relative;
+    left: 48%; 
+   
+    
+
+   
+}
+/* Таблиця */
+table {
+    border-collapse: collapse;
+    border: 2px solid black;
+    margin-top: 10px;
+    margin:auto;
+  
+    
+}
+
+th, td {
+    width: 100px;
+    padding: 5px;
+    text-align: center;
+}
+
+th {
+    background-color: #d3d3d3d3;
+    border-bottom: 2px solid black;
+}
+
+/* Форма */
+form {
+    margin-top: 15px;
+}
+
+label {
+    margin-right: 5px;
+}
+
+input[type="text"] {
+    margin-right: 10px;
+    padding: 4px;
+}
+
+/* Checkbox */
+input[type="checkbox"] {
+    transform: scale(1.1);
+}

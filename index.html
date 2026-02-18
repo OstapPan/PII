@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>LAB1 title</title>
+    <link rel="stylesheet" href="main.css">
+    
+</head>
+<body>
+
+<header>
+    <span id="HeaderText">CMS</span>
+    <div id="MessageWrap"><img id="MessageIcon" src="https://www.svgrepo.com/show/488303/notification-bell.svg" alt=""> </div>
+    <img id="AcountImg"src="https://www.svgrepo.com/show/483912/person.svg" alt="your ac img">
+</header>
+
+<h3><a href="https://lpnu.ua/aspirantam/vstup/spysok-vstupnykiv" id="StudentsRef">Students</h3></a>
+
+<button id="Addbth">Add</button>
+
+<table id="Students">
+    <tr>
+        <th><input type="checkbox"></th>
+        <th>Group</th>
+        <th>Name</th>
+        <th>Gender</th>
+        <th>Birthday</th>
+        <th>Status</th>
+        <th>Options</th>
+    </tr>
+
+    <tr>
+        <td><input type="checkbox"></td>
+        <td>PZ-21</td>
+        <td>Oleg</td>
+        <td>F</td>
+        <td>11.08.2007</td>
+        <td>on</td>
+        <td>
+            <button class="tableBth">✏️</button>
+            <button class="tableBth">X</button>
+        </td>
+    </tr>
+</table>
+<div id="overlay"></div>
+    <div id="Addwindow" class="Windows">
+        <form id="AddForm" class="ControlerForm">
+             <h3>Adding New Student</h3>   
+
+             
+            <input type="text" id="Group" placeholder="Enter your group" pattern="[A-Z]{2}-[0-9]{2,}"required>
+            <input type="text" id="Name" placeholder="Enter your name" required>
+            <label for="Status">Status</label>
+            <input type="checkbox" id="Status" >
+            <input type="date" id="Birthday" placeholder="Enter your Birthday" required>
+            <input type="text" id = "Gender" placeholder="Enter your Gender" pattern="[F,f,M,m]{1}">
+             <button type="submit" id="AddTable">Add TABLE</button>
+            <button type="button" id="closeBtn">Cancel</button>
+        </form>
+    </div>
+<div class="Pages">
+    <div class="box" id="prevbox"><button class="box" id="prevbox">⇐</button></div>
+    <div class="box" id="box1"><button class="box" id="box1">1</button></div>
+    <div class="box" id="box2"><button class="box" id="box2">2</button></div>
+    <div class="box" id="box3"><button class="box" id="box3">3</button></div>
+    <div class="box" id="box4"><button class="box" id="box4">4</button></div>
+    <div class="box" id="nextbox"><button class="box" id="prevbox">⇒</button></div>
+</div>
+
+
+
+    <script src="main.js"></script>
+</body>
+</html>
