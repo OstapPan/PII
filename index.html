@@ -43,21 +43,36 @@
     </tr>
 </table>
 <span id="overlay"></span>
-    <span id="Addwindow" class="Windows">
+    <div id="Addwindow" class="Windows">
         <form id="AddForm" class="ControlerForm">
-             <h3>Adding New Student</h3>   
+             <h2>Add Student</h2>   
+             <hr class="AddLine">
 
              
-            <input type="text" id="Group" placeholder="Enter your group" pattern="[A-Z]{2}-[0-9]{2,}"required>
-            <input type="text" id="Name" placeholder="Enter your name" required>
-            <label for="Status">Status</label>
-            <input type="checkbox" id="Status" >
-            <input type="date" id="Birthday" placeholder="Enter your Birthday" required>
-            <input type="text" id = "Gender" placeholder="Enter your Gender" pattern="[F,f,M,m]{1}">
-             <button type="submit" id="AddTable">Add TABLE</button>
+            <input type="text" id="Group" placeholder="Enter your group" pattern="[A-Z]{2}-[0-9]{2,}"required>  <br>          
+            <input type="text" id="Name" placeholder="Enter your name" required>  <br>
+            <label for="Status">Status</label>  
+            <input type="checkbox" id="Status" >  <br>
+            <input type="date" id="Birthday" placeholder="__.__.____" required>  <br>
+            <input type="text" id = "Gender" placeholder="Enter your Gender" pattern="[F,f,M,m]{1}">   <br>
+             <hr class="AddLine">
+          
+             <button type="submit" id="AddTable">Create</button>
             <button type="button" id="closeBtn">Cancel</button>
         </form>
-    </span>
+    </div>
+    <div id="Warningwindow" class="Windows">
+        <h2>Warning</h2>
+        <hr>
+        <h3 id="WarningText">Are you shure you want to delete user</h3>
+        <form id="WarningForm">
+            
+            <button type="submit" id="DeleteTable">Ok</button>
+        <button type="button" id="closeBtn">Cancel</button>
+        </form>
+        
+
+    </div>
 <div class="Pages">
     <div class="box" id="prevbox"><button class="box" id="prevbox">⇐</button></div>
     <div class="box" id="box1"><button class="box" id="box1">1</button></div>

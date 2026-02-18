@@ -1,38 +1,58 @@
-
-let Name;
-let Group;
-let Gender;
-let Status;
-let Birthday;
-
 const TableBody = document.getElementById("Students");
 console.log(TableBody); 
 const addBtn = document.getElementById("Addbth");
 const addWindow = document.getElementById("Addwindow");
+const warningWindow = document.getElementById("Warningwindow")
 const overlay = document.getElementById("overlay");
 const closeBtn = document.getElementById("closeBtn");
+
 console.log("Addbth =", addBtn);
-function openModal() {
+const  WarningText = document.getElementById("WarningText")
+function openModalAdd() {
     addWindow.classList.add("active");
     overlay.classList.add("active");
 }
 
-function closeModal() {
+function closeModalAdd() {
     addWindow.classList.remove("active");
     overlay.classList.remove("active");
 }
-function DeleteRow(button){
-    const row = button.parentNode.parentNode;
-    row.remove();
+let rowToDelete = null;
+function openModalWarning(button) {
+    const Message="Are you sure you want to delete user";
+    rowToDelete  = button.parentNode.parentNode;
+    let name ="";
+    name=rowToDelete.childreт[2].textContent;
+    WarningText.textContent =Message+ name;
 
+    warningWindow.classList.add("active");
+    overlay.classList.add("active");
 }
 
-addBtn.addEventListener("click" ,openModal)
-closeBtn.addEventListener("click" ,closeModal)
-overlay.addEventListener("click", closeModal);
+function closeModalWarning() {
+    
+    warningWindow.classList.remove("active");
+    
+    overlay.classList.remove("active");
+}
 
+addBtn.addEventListener("click" ,openModalAdd)
+closeBtn.addEventListener("click" ,closeModalAdd)
+overlay.addEventListener("click", ()=>{
+    closeModalAdd();
+     closeModalWarning();
+    });
+const ItemDeleting = document.getElementById("WarningForm")
 const ItemCreating = document.getElementById("AddForm");
-
+ItemDeleting.addEventListener("submit", function(event){
+    event.preventDefault();
+     if (rowToDelete) {
+        rowToDelete.remove();
+        rowToDelete = null;
+        
+    }
+    closeModalWarning();
+})
 ItemCreating.addEventListener("submit", function(event){
     event.preventDefault();
     let Name = document.getElementById("Name").value;
@@ -44,7 +64,7 @@ ItemCreating.addEventListener("submit", function(event){
     const select = document.createElement("input");
     select.type = "checkbox";
     select.checked=false;
-    select.id ="someid"
+  
     let tdbox = document.createElement("td");
      tdbox.appendChild(select);
      row.appendChild(tdbox);
@@ -65,14 +85,14 @@ ItemCreating.addEventListener("submit", function(event){
     ChangeBth.className = "tableBth";
     deleteBth.textContent="X";
     ChangeBth.textContent="✏️";
-    deleteBth.addEventListener("click", (event) => { DeleteRow(event.target); });
+    deleteBth.addEventListener("click", (event) => { openModalWarning(event.target) });
   
     td.appendChild(ChangeBth);
       td.appendChild(deleteBth);
 
     row.appendChild(td)
     TableBody.appendChild(row);
-      closeModal();
+      closeModalAdd();
 
     ItemCreating.reset();
     
