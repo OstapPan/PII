@@ -20,7 +20,7 @@ header {
 }
 #HeaderText{
     color: rgba(250, 250, 250, 0.667);
-    
+    overflow: visible;
     text-align: left;
 }
 #overlay {
@@ -74,6 +74,7 @@ opacity: 100;
 #MessageWrap:hover #HoverMessage{
     opacity: 1;
     height: 200px;
+    visibility: visible;
 
 }
 #MessageWrap {
@@ -84,11 +85,11 @@ opacity: 100;
     color: inherit;
 
 }
-#MessageWrap::after {
+#MessageWrap::before {
     content: "";
     position: absolute;
     top: -3px;
-    right: -3px;
+    left: -3px;
     width: 10px;
     height: 10px;
     background: red;
@@ -102,12 +103,22 @@ opacity: 100;
     width: 24px;
     cursor: pointer;
 }
-#HoverMessage{
+#IconWrap:hover #HoverAccount{
+    visibility: visible;
+    opacity: 1;
+     height: 200px;
+}
+.HoverIcons{
     width: 100px;
+    position: absolute;
     height: 0;
-    background-color: rgb(255, 0, 0);
-    border-style:black 1px   solid ;
+    right: 20px;
+    transform:translateZ(20px);
+    background-color: rgb(213, 213, 213);
+    border: 2px black   solid ;
     opacity: 0;
+    visibility: hidden;
+    
 
 }
 
