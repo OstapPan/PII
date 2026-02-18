@@ -199,6 +199,8 @@ h3 {
 }
 /* Таблиця */
 table {
+    position: relative;
+    left: 80px;
     border-collapse: collapse;
     border: 2px solid black;
     margin-top: 10px;

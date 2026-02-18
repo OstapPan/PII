@@ -1,12 +1,12 @@
 const TableBody = document.getElementById("Students");
-console.log(TableBody); 
+
 const addBtn = document.getElementById("Addbth");
 const addWindow = document.getElementById("Addwindow");
 const warningWindow = document.getElementById("Warningwindow")
 const overlay = document.getElementById("overlay");
 const closeBtn = document.getElementById("closeBtnAdd");
+const closeBthWarning = document.getElementById("closeBtnWarning")
 
-console.log("Addbth =", addBtn);
 const  WarningText = document.getElementById("WarningText")
 function openModalAdd() {
     addWindow.classList.add("active");
@@ -19,10 +19,11 @@ function closeModalAdd() {
 }
 let rowToDelete = null;
 function openModalWarning(button) {
-    const Message="Are you sure you want to delete user";
+    const Message="Are you sure you want to delete user ";
+    console.log("Deletet but is used")
     rowToDelete  = button.parentNode.parentNode;
     let name ="";
-    name=rowToDelete.childreт[2].textContent;
+    name=rowToDelete.children[2].textContent;
     WarningText.textContent =Message+ name;
 
     warningWindow.classList.add("active");
@@ -38,10 +39,16 @@ function closeModalWarning() {
 
 addBtn.addEventListener("click" ,openModalAdd)
 closeBtn.addEventListener("click" ,closeModalAdd)
+closeBthWarning.addEventListener("click" ,closeModalWarning)
+
+
+
+
 overlay.addEventListener("click", ()=>{
     closeModalAdd();
      closeModalWarning();
     });
+
 const ItemDeleting = document.getElementById("WarningForm")
 const ItemCreating = document.getElementById("AddForm");
 ItemDeleting.addEventListener("submit", function(event){

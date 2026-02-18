@@ -43,18 +43,7 @@
         <th>Options</th>
     </tr>
 
-    <tr>
-        <td><input type="checkbox"></td>
-        <td>PZ-21</td>
-        <td>Oleg</td>
-        <td>F</td>
-        <td>11.08.2007</td>
-        <td>on</td>
-        <td>
-            <button class="tableBth">✏️</button>
-            <button class="tableBth">X</button>
-        </td>
-    </tr>
+    
 </table>
 <div id="Navigation">
 <a  href="Dashboard.html"class="NewHtml" id="Dashboard">Dashboard</a>
@@ -71,8 +60,9 @@
             <input type="text" id="Group" placeholder="Enter your group" pattern="[A-Z]{2}-[0-9]{2,}"required>  <br>          
             <input type="text" id="Name" placeholder="Enter your name" required>  <br>
             <label for="Status">Status</label>  
-            <input type="checkbox" id="Status" >  <br>
-            <input type="date" id="Birthday" placeholder="__.__.____" required>  <br>
+            <input type="checkbox" id="Status" ><br>
+            <label for="Birthday">Birthday</label> 
+            <input type="date" id="Birthday" placeholder="" required>  <br>
             <input type="text" id = "Gender" placeholder="Enter your Gender" pattern="[F,f,M,m]{1}">   <br>
              <hr class="AddLine">
           
@@ -85,6 +75,7 @@
         <hr>
         <h3 id="WarningText"></h3>
         <form id="WarningForm">
+            <hr>
 
             <button type="submit" id="DeleteTable">Ok</button>
         <button type="button" id="closeBtnWarning">Cancel</button>
