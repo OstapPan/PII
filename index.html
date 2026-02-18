@@ -10,8 +10,20 @@
 
 <header>
     <span id="HeaderText">CMS</span>
-    <div id="Icons"><div id="MessageWrap"><img id="MessageIcon" src="https://www.svgrepo.com/show/488303/notification-bell.svg" alt="MessageIcon"> </div>
-    <img id="AcountImg"src="https://www.svgrepo.com/show/483912/person.svg" alt="your ac img"></div>
+    <div id="Icons">
+        <div id="HoverMessage"></div>
+        <div id="MessageWrap"><img id="MessageIcon" src="https://www.svgrepo.com/show/488303/notification-bell.svg" alt="MessageIcon">
+            
+
+            
+        </div>
+        <div id="IconWrap">
+        <img id="AcountImg"src="https://www.svgrepo.com/show/483912/person.svg" alt="your ac img">
+        
+        <div id="HoverAccount"></div>
+        </div>
+    </div>
+
 </header>
 
 <h3><a href="https://lpnu.ua/aspirantam/vstup/spysok-vstupnykiv" id="StudentsRef">Students</h3></a>
@@ -58,17 +70,17 @@
              <hr class="AddLine">
           
              <button type="submit" id="AddTable">Create</button>
-            <button type="button" id="closeBtn">Cancel</button>
+            <button type="button" id="closeBtnAdd">Cancel</button>
         </form>
     </div>
     <div id="Warningwindow" class="Windows">
         <h2>Warning</h2>
         <hr>
-        <h3 id="WarningText">Are you shure you want to delete user</h3>
+        <h3 id="WarningText"></h3>
         <form id="WarningForm">
-            
+
             <button type="submit" id="DeleteTable">Ok</button>
-        <button type="button" id="closeBtn">Cancel</button>
+        <button type="button" id="closeBtnWarning">Cancel</button>
         </form>
         
 

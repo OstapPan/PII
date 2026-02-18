@@ -71,6 +71,11 @@ opacity: 100;
     width: 24px;
     cursor: pointer;
 }
+#MessageWrap:hover #HoverMessage{
+    opacity: 1;
+    height: 200px;
+
+}
 #MessageWrap {
     position: relative;
     margin-right: 10px;
@@ -97,6 +102,15 @@ opacity: 100;
     width: 24px;
     cursor: pointer;
 }
+#HoverMessage{
+    width: 100px;
+    height: 0;
+    background-color: rgb(255, 0, 0);
+    border-style:black 1px   solid ;
+    opacity: 0;
+
+}
+
 
 @keyframes pulse {
     0% {

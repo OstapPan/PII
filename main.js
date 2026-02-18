@@ -4,7 +4,7 @@ const addBtn = document.getElementById("Addbth");
 const addWindow = document.getElementById("Addwindow");
 const warningWindow = document.getElementById("Warningwindow")
 const overlay = document.getElementById("overlay");
-const closeBtn = document.getElementById("closeBtn");
+const closeBtn = document.getElementById("closeBtnAdd");
 
 console.log("Addbth =", addBtn);
 const  WarningText = document.getElementById("WarningText")
