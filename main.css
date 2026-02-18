@@ -65,8 +65,23 @@ opacity: 100;
     text-align: auto;
     width: 30px;
     height: 30px;
+    margin: 5px;
 } 
+#Navigation{
+    position: absolute;
+    gap: 20px;
+    height: 100px;
+     top: 100px;
+    
+    display: flex;
+    flex-direction: column;
 
+
+}
+.NewHtml{
+    text-decoration: none;
+    color :black;
+}
 #MessageIcon {
     width: 24px;
     cursor: pointer;

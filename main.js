@@ -85,6 +85,8 @@ ItemCreating.addEventListener("submit", function(event){
     ChangeBth.className = "tableBth";
     deleteBth.textContent="X";
     ChangeBth.textContent="✏️";
+    
+
     deleteBth.addEventListener("click", (event) => { openModalWarning(event.target) });
   
     td.appendChild(ChangeBth);
