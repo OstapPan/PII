@@ -9,28 +9,52 @@
 <body>
 
 <header>
-    <span id="HeaderText">CMS</span>
+    <a  href="index.html"class="NewHtml" id="StudentsHeader"><span id="HeaderText">CMS</span></a>
     <div id="Icons">
        
         <div id="MessageWrap">
               
             <img id="MessageIcon" src="https://www.svgrepo.com/show/488303/notification-bell.svg" alt="MessageIcon">
           
-            <div id="HoverMessage" class="HoverIcons"></div>
+            <div id="HoverMessage" class="HoverIcons">
+               
+            <div class="message">
+         <div class="avatar"></div>
+          <div class="bubble">
+               <span>Admin</span>
+        </div>
+             </div>
+
+              <div class="message">
+           <div class="avatar"></div>
+         <div class="bubble">
+            <span>John K.</span>
+         </div>
+                </div>
+
+        <div class="message">
+         <div class="avatar"></div>
+          <div class="bubble">
+            <span>Ann S.</span>
+          </div>
+            </div>
+
+            </div>
             
         </div>
         <div id="IconWrap">
         <img id="AcountImg"src="https://www.svgrepo.com/show/483912/person.svg" alt="your ac img">
-        
-        <div id="HoverAccount" class="HoverIcons"></div>
+        <h4 id="NameUser"> James Bond</h4>
+        <div id="HoverAccount" class="HoverIcons"> <button class="HoverIconsBth">Profile</button> <button class="HoverIconsBth">Log out</button></div>
         </div>
     </div>
 
 </header>
+<div id="MainWindwoW">
+<div id="TableNamediv"><h1><a href="https://lpnu.ua/aspirantam/vstup/spysok-vstupnykiv" id="StudentsRef">Students</h1></a></div>
 
-<h3><a href="https://lpnu.ua/aspirantam/vstup/spysok-vstupnykiv" id="StudentsRef">Students</h3></a>
-
-<button id="Addbth">+</button>
+<div id="Addbthdiv"><button id="Addbth">+</button></div>
+<br>
 
 <table id="Students">
     <tr>
@@ -45,9 +69,10 @@
 
     
 </table>
+
 <div id="Navigation">
 <a  href="Dashboard.html"class="NewHtml" id="Dashboard">Dashboard</a>
-<a  href="index.html"class="NewHtml" id="Students">Students</a>
+<a  href="index.html"class="NewHtml" id="Students" ><strong>Students</strong></a>
 <a href="Tasks.html" class="NewHtml" id="Tasks">Tasks</a>
 </div>
 <span id="overlay"></span>
@@ -86,16 +111,17 @@
 
 
 <div class="Pages">
-    <div class="box" id="prevbox"><button class="box" id="prevbox">⇐</button></div>
+    <div class="box" id="prevbox"><button class="box" id="prevbox">&lt</button></div>
     <div class="box" id="box1"><button class="box" id="box1">1</button></div>
     <div class="box" id="box2"><button class="box" id="box2">2</button></div>
     <div class="box" id="box3"><button class="box" id="box3">3</button></div>
     <div class="box" id="box4"><button class="box" id="box4">4</button></div>
-    <div class="box" id="nextbox"><button class="box" id="prevbox">⇒</button></div>
+    <div class="box" id="nextbox"><button class="box" id="prevbox">></button></div>
 </div>
 
-
+</div>
 
     <script src="main.js"></script>
+
 </body>
 </html>
