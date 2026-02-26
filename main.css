@@ -62,6 +62,39 @@ header {
 opacity: 100;
  
 }
+#AddFormHeaderDiv{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+#CloseAdd{
+   
+    width: 30px;
+    height: 30px;
+    border: none;
+    background-color: inherit;
+
+}
+#CloseAdd:hover{
+    background-color: rgba(128, 128, 128, 0.456);
+}
+#WarningFormHeaderDiv{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+#CloseWarning{
+   
+    width: 30px;
+    height: 30px;
+    border: none;
+    background-color: inherit;
+
+}
+#CloseWarning:hover{
+    background-color: rgba(128, 128, 128, 0.456);
+}
 .tableBth{
     position:sticky;
     text-align: auto;
@@ -74,6 +107,7 @@ opacity: 100;
     gap: 20px;
     height: 100px;
      top: 100px;
+    margin-left: 20px;
     
     display: flex;
     flex-direction: column;

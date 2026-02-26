@@ -6,6 +6,10 @@ const warningWindow = document.getElementById("Warningwindow")
 const overlay = document.getElementById("overlay");
 const closeBtn = document.getElementById("closeBtnAdd");
 const closeBthWarning = document.getElementById("closeBtnWarning")
+const StartDel = document.getElementById("StartDelete")
+const StartRedact=document.getElementById("StartChange")
+const CloseAdd=document.getElementById("CloseAdd")
+const CloseWarning=document.getElementById("CloseWarning")
 
 const  WarningText = document.getElementById("WarningText")
 function openModalAdd() {
@@ -40,6 +44,9 @@ function closeModalWarning() {
 addBtn.addEventListener("click" ,openModalAdd)
 closeBtn.addEventListener("click" ,closeModalAdd)
 closeBthWarning.addEventListener("click" ,closeModalWarning)
+CloseAdd.addEventListener("click",closeModalAdd)
+CloseWarning.addEventListener("click" ,closeModalWarning)
+StartDel.addEventListener("click" ,(event) => { openModalWarning(event.target) })
 
 
 

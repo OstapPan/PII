@@ -66,6 +66,15 @@
         <th>Status</th>
         <th>Options</th>
     </tr>
+    <tr>
+        <td><input type="checkbox"></td>
+        <td>PZ-44</td>
+        <td>Ostap Pankiv</td>
+        <td>F</td>
+        <td>11.08.2007</td>
+        <td>online</td>
+        <td><button id="StartChange" class="tableBth">✏️</button><button id="StartDelete" class="tableBth">X</button></td>
+    </tr>
 
     
 </table>
@@ -78,12 +87,16 @@
 <span id="overlay"></span>
     <div id="Addwindow" class="Windows">
         <form id="AddForm" class="ControlerForm">
-             <h2>Add Student</h2>   
+            <div id="AddFormHeaderDiv">
+            
+             <h2>Add Student</h2> 
+             <button id="CloseAdd">X</button>
+             </div>  
              <hr class="AddLine">
-
+            
              
             <input type="text" id="Group" placeholder="Enter your group" pattern="[A-Z]{2}-[0-9]{2,}"required>  <br>          
-            <input type="text" id="Name" placeholder="Enter your name" required>  <br>
+            <input type="text" id="Name" placeholder="Enter your Name/Surname" required>  <br>
             <label for="Status">Status</label>  
             <input type="checkbox" id="Status" ><br>
             <label for="Birthday">Birthday</label> 
@@ -96,7 +109,12 @@
         </form>
     </div>
     <div id="Warningwindow" class="Windows">
-        <h2>Warning</h2>
+         <div id="WarningFormHeaderDiv">
+            
+             <h2>Warning</h2> 
+             <button id="CloseWarning">X</button>
+             </div> 
+        
         <hr>
         <h3 id="WarningText"></h3>
         <form id="WarningForm">
