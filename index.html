@@ -71,9 +71,10 @@
         <td>PZ-44</td>
         <td>Ostap Pankiv</td>
         <td>F</td>
-        <td>11.08.2007</td>
+        <td>2007-08-11</td>
         <td>online</td>
         <td><button id="StartChange" class="tableBth">✏️</button><button id="StartDelete" class="tableBth">X</button></td>
+     
     </tr>
 
     
@@ -90,38 +91,76 @@
             <div id="AddFormHeaderDiv">
             
              <h2>Add Student</h2> 
-             <button id="CloseAdd">X</button>
+             <button id="CloseAdd" class="CloseModal">X</button>
              </div>  
              <hr class="AddLine">
+            <div id="InputdivAddForm">
             
-             
+             <input type="hidden" id="userId" name="id">
             <input type="text" id="Group" placeholder="Enter your group" pattern="[A-Z]{2}-[0-9]{2,}"required>  <br>          
-            <input type="text" id="Name" placeholder="Enter your Name/Surname" required>  <br>
+            <input type="text" id="Name" placeholder="Enter your Name/Surname " pattern="[A-Z,a-z,-]" required>  <br>
             <label for="Status">Status</label>  
             <input type="checkbox" id="Status" ><br>
             <label for="Birthday">Birthday</label> 
             <input type="date" id="Birthday" placeholder="" required>  <br>
             <input type="text" id = "Gender" placeholder="Enter your Gender" pattern="[F,f,M,m]{1}">   <br>
-             <hr class="AddLine">
-          
+             
+          </div>
+          <hr class="AddLine">
+             <div id="DivButhAddForm">
+             <button type="button" id="closeBtnAdd">Cancel</button>
              <button type="submit" id="AddTable">Create</button>
-            <button type="button" id="closeBtnAdd">Cancel</button>
+             </div>
+            
+        </form>
+    </div>
+    <div id="Editwindow" class="Windows">
+        <form id="EditForm" class="ControlerForm">
+            <div id="AddFormHeaderDiv">
+            
+             <h2>Edit Student</h2> 
+             <button type="button" id="CloseEdit" class="CloseModal">X</button>
+             </div>  
+             <hr class="AddLine">
+            <div id="InputdivAddForm">
+            <input type="hidden" id="userId" name="id">
+         
+            <input type="text" id="EGroup" placeholder="Enter your group" pattern="[A-Z]{2}-[0-9]{2,}"required>  <br>          
+            <input type="text" id="EName" placeholder="Enter your Name/Surname"pattern="[A-Za-z\s\-]{1,}" required>  <br>
+            <label for="EStatus">Status</label>  
+            <input type="checkbox" id="EStatus" ><br>
+            <label for="EBirthday" >Birthday</label> 
+            <input type="date" id="EBirthday"  required>  <br>
+            <input type="text" id = "EGender" placeholder="Enter your Gender" pattern="[F,f,M,m]{1}">   <br>
+             
+          </div>
+          <hr class="AddLine">
+             <div id="DivButhAddForm">
+             <button type="button" id="closeBtnEdit">Cancel</button>
+             <button type="submit" id="AddTable">Save</button>
+             </div>
+            
         </form>
     </div>
     <div id="Warningwindow" class="Windows">
          <div id="WarningFormHeaderDiv">
             
              <h2>Warning</h2> 
-             <button id="CloseWarning">X</button>
+             <button id="CloseWarning" class="CloseModal">X</button>
              </div> 
-        
+       
         <hr>
+         <br>
+          <br>
         <h3 id="WarningText"></h3>
         <form id="WarningForm">
+             <br>
+              <br>
             <hr>
-
-            <button type="submit" id="DeleteTable">Ok</button>
-        <button type="button" id="closeBtnWarning">Cancel</button>
+<div id="DivButhAddForm">
+             <button type="button" id="closeBtnWarning">Cancel</button>
+            <button type="submit" id="DeleteTable">Ok</button></div>
+       
         </form>
         
 
@@ -129,17 +168,17 @@
 
 
 <div class="Pages">
-    <div class="box" id="prevbox"><button class="box" id="prevbox">&lt</button></div>
-    <div class="box" id="box1"><button class="box" id="box1">1</button></div>
-    <div class="box" id="box2"><button class="box" id="box2">2</button></div>
-    <div class="box" id="box3"><button class="box" id="box3">3</button></div>
-    <div class="box" id="box4"><button class="box" id="box4">4</button></div>
-    <div class="box" id="nextbox"><button class="box" id="prevbox">></button></div>
+    <div class="box" id="prevbox"><button class="box" id="prevbutbox">&lt</button></div>
+    <div class="box" id="box1"><button class="box" id="butbox1">1</button></div>
+    <div class="box" id="box2"><button class="box" id="butbox2">2</button></div>
+    <div class="box" id="box3"><button class="box" id="butbox3">3</button></div>
+    <div class="box" id="box4"><button class="box" id="butbox4">4</button></div>
+    <div class="box" id="nextbox"><button class="box" id="prevbutbox">></button></div>
 </div>
 
 </div>
 
-    <script src="main.js"></script>
-
+    <script src="main.js"> </script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </body>
 </html>
