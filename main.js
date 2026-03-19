@@ -14,6 +14,31 @@ const CloseAdd=document.getElementById("CloseAdd")
 const CloseWarning=document.getElementById("CloseWarning")
 const CloseEdit=document.getElementById("CloseEdit")
 
+// serviceWorker inicialise
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log("Service Worker registered"))
+        .catch(err => console.log(err));
+}
+
+
+async function sendData(data ){
+    await fetch("http://127.0.0.1:3000/api/user", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+})
+.then(res => res.json())
+.then(data => {
+    console.log("server received:", data);
+});
+}
+
+
+
+
 const  WarningText = document.getElementById("WarningText")
 function openModalAdd() {
     addWindow.classList.add("active");
@@ -46,6 +71,7 @@ function openModalWarning(button) {
 
 function closeModalWarning() {
     
+
     warningWindow.classList.remove("active");
     
     overlay.classList.remove("active");
@@ -78,7 +104,10 @@ function closeModalEdit() {
 // buth for close open modal
 addBtn.addEventListener("click" ,openModalAdd)
 closeBtn.addEventListener("click" ,closeModalAdd)
-closeBthWarning.addEventListener("click" ,closeModalWarning)
+closeBthWarning.addEventListener("click" , () =>{
+    closeModalWarning
+ 
+})
 CloseAdd.addEventListener("click",closeModalAdd)
 CloseWarning.addEventListener("click" ,closeModalWarning)
 closeBthEdit.addEventListener("click",closeModalEdit)
@@ -103,22 +132,38 @@ const ItemEditing = document.getElementById("EditForm");
 ItemEditing.addEventListener("submit",function(event){
     event.preventDefault();
     if(rowToEdit){
-     rowToEdit.cells[2].textContent=document.getElementById("EName").value.trim() ;
+     rowToEdit.cells[2].textContent=document.getElementById("EName").value.trim().replace(/\s+/g, " ") ;
      rowToEdit.cells[1].textContent=document.getElementById("EGroup").value.trim();
-     console.log(document.getElementById("EName").value.trim());
+     console.log(document.getElementById("EName").value.trim().replace(/\s+/g, " "));
      console.log(rowToEdit.cells[2].textContent);
      rowToEdit.cells[5].textContent=document.getElementById("EStatus").checked?"online":"offline";
-     rowToEdit.cells[4].textContent=document.getElementById("EBirthday").value;
+    let birthdayInput = document.getElementById("EBirthday");
+    let DataVal = document.getElementById("EBirthday").value;
+
+    
+    let Years18 = new Date(DataVal);
+    let Now = new Date();
+
+    let age = Now.getFullYear() - Years18.getFullYear();
+
+  if (isNaN(age) || age < 18) {
+       birthdayInput.style.borderColor = "rgb(255, 0, 0)";
+    alert("Вік має бути 18+");
+    return;
+}
+   
      rowToEdit.cells[3].textContent =document.getElementById("EGender").value;
 
     }
       const data = {
+        action: "Edit",
         name: document.querySelector("#EName").value,
         group: document.querySelector("#EGroup").value,
-        status: document.querySelector("#EStatus").value,
+        status: document.querySelector("#EStatus").checked? "online":"offline",
         birthday: document.querySelector("#EBirthday").value,
         gender:document.querySelector("#EGender").value
       };
+      sendData(data);
     let jsoninfo = JSON.stringify(data);
     console.log(jsoninfo.toString())
     closeModalEdit();
@@ -127,12 +172,22 @@ ItemEditing.addEventListener("submit",function(event){
 })
 ItemDeleting.addEventListener("submit", function(event){
     event.preventDefault();
+     const data = {
+        action: "Delete",
+        name: rowToDelete.cells[0].value,
+        group: rowToDelete.cells[1].value,
+        status: rowToDelete.cells[2].checked?"online":"offline",
+        birthday:rowToDelete.cells[3].value,
+        gender:rowToDelete.cells[4].value
+      };
+      sendData(data);
      if (rowToDelete) {
         rowToDelete.remove();
         rowToDelete = null;
         
     }
     Id--;
+
     closeModalWarning();
 })
 
@@ -144,7 +199,26 @@ ItemCreating.addEventListener("submit", function(event){
     let Group= document.getElementById("Group").value;
     let Gender = document.getElementById("Gender").value;
     let Status = document.getElementById("Status").checked ? "online" : "offline";
-    let Birthday = document.getElementById("Birthday").value;
+    
+    let birthdayInput = document.getElementById("Birthday");
+    let DataVal = document.getElementById("Birthday").value;
+    let Years18 = new Date(DataVal);
+  
+    let Now = new Date();
+
+    let age = Now.getFullYear() - Years18.getFullYear();
+      console.log(age);
+      console.log("DataVal:", DataVal);
+ 
+    if (isNaN(age) || age < 18) {
+       birthdayInput.style.borderColor = "rgb(255, 0, 0)";
+    alert("Вік має бути 18+");
+    return;
+}
+    
+    
+   
+   
     let row = document.createElement("tr");
     const select = document.createElement("input");
     select.type = "checkbox";
@@ -153,7 +227,7 @@ ItemCreating.addEventListener("submit", function(event){
     let tdbox = document.createElement("td");
      tdbox.appendChild(select);
      row.appendChild(tdbox);
-      const cells = [Group,Name,  Gender, Birthday,Status ];
+      const cells = [Group,Name,  Gender, DataVal,Status ];
     cells.forEach(text => {
         const td = document.createElement("td");
        
@@ -177,12 +251,15 @@ ItemCreating.addEventListener("submit", function(event){
     td.appendChild(ChangeBth);
       td.appendChild(deleteBth);
    const data = {
+        action: "Add",
         name: document.querySelector("#Name").value,
         group: document.querySelector("#Group").value,
-        status: document.querySelector("#Status").value,
+        status: document.querySelector("#Status").checked?"online":"offline",
+        
         birthday: document.querySelector("#Birthday").value,
         gender:document.querySelector("#Gender").value
-      };
+   }
+      sendData(data);
     let jsoninfo = JSON.stringify(data);
     row.appendChild(td)
     TableBody.appendChild(row);

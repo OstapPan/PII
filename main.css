@@ -27,6 +27,10 @@ header {
   
     
 }
+#Wrong{
+    border-color:red ;
+    text-decoration: red;
+}
 #Addwindow{
     width: 300px;
     left: 35%;
