@@ -2,8 +2,8 @@ const CACHE_NAME = "app-cache-v1";
 const urlsToCache = [
     "/",
     "/index.html",
-    "/style.css",
-    "/script.js"
+    "/main.css",
+    "/main.js"
 ];
 
 // INSTALL

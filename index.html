@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+    <link rel="manifest" href="/manifest.json">
     <meta charset="UTF-8">
     <title>LAB1 title</title>
     <link rel="stylesheet" href="main.css">
@@ -97,14 +98,25 @@
             <div id="InputdivAddForm">
             
              <input type="hidden" id="userId" name="id">
-            <input type="" id="Group" placeholder="Enter your group" pattern="[A-Z]{2}-[0-9]{2,}"required>  <br>          
-            <input type="text" id="Name" placeholder="Enter your NameSurname " pattern="[A-Za-z]{1,}+\s\-]{1,}" required>  <br>
+              <label for="Group">Group</label> 
+            <select id="Group">
+            <option value="none"></option>
+            <option value="21">PZ-21</option>
+            <option value="22">PZ-22</option>
+            <option value="23">PZ-23</option> 
+            </select>  <br>          
+            <input type="text" id="Name" placeholder="Enter your Name " pattern="[A-Za-z]{1,}+\s\-]{1,}" required>  <br>
             <input type="text" id="Surname" placeholder="Enter your Surname " pattern="[A-Za-z]{1,}+\s\-]{1,}" required>  <br>
-            <label for="Status">Status</label>  
-            <input type="checkbox" id="Status" ><br>
+            
             <label for="Birthday">Birthday</label> 
             <input type="date" id="Birthday" placeholder="" required>  <br>
-            <input type="text" id = "Gender" placeholder="Enter your Gender" pattern="[F,f,M,m]{1}">   <br>
+            <label for="Gender">Gender</label> 
+            <select id="Gender">
+            <option value="none"></option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option> 
+            </select>   <br>
              
           </div>
           <hr class="AddLine">
@@ -182,4 +194,5 @@
     <script src="main.js"> </script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </body>
+
 </html>

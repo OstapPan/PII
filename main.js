@@ -14,9 +14,9 @@ const CloseAdd=document.getElementById("CloseAdd")
 const CloseWarning=document.getElementById("CloseWarning")
 const CloseEdit=document.getElementById("CloseEdit")
 
-// serviceWorker inicialise
+//serviceWorker inicialise
 if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js')
+    navigator.serviceWorker.register('./sw.js')
         .then(reg => console.log("Service Worker registered"))
         .catch(err => console.log(err));
 }
