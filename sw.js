@@ -2,8 +2,7 @@ const CACHE_NAME = "app-cache-v1";
 const urlsToCache = [
     "/",
     "/index.html",
-    "/Dashboard.html",
-    "/Tasks.html",
+   
     "/main.css",
     "/main.js"
 ];
@@ -25,11 +24,19 @@ self.addEventListener("activate", event => {
 });
 
 // FETCH (кешування)
-self.addEventListener("fetch", event => {
-    event.respondWith(
-        caches.match(event.request)
-            .then(response => {
-                return response || fetch(event.request);
-            })
-    );
+self.addEventListener('fetch', event => {
+  
+  
+  
+  if (event.request.url.includes('api.php')) {
+    return; 
+  }
+
+  
+  
+  event.respondWith(
+    fetch(event.request).catch(() => {
+      return caches.match(event.request);
+    })
+  );
 });
