@@ -180,10 +180,12 @@ AddForm.addEventListener("submit", async function(event) {
 
     const birthDate = new Date(Birthday);
     const age = new Date().getFullYear() - birthDate.getFullYear();
-    if (isNaN(age) || age < 18) {
+    document.getElementById("Birthday").style.borderColor = "black";
+     clearError(document.getElementById("Birthday"));
+     if (isNaN(age) || age < 18) {
         document.getElementById("Birthday").style.borderColor = "red";
          document.getElementById("Birthday").setCustomValidity("повинен бути 18+");
-        
+         document.getElementById("Birthday").reportValidity();
         return;
     }
 
@@ -232,7 +234,7 @@ ItemEditing.addEventListener("submit", async function(event) {
         name: Name,
         surname: Surname,
         group: document.querySelector("#EGroup").value,
-        birthday: birthdayInput,
+        birthday: birthdayval,
         gender: document.querySelector("#EGender").value
     };
 
@@ -252,7 +254,7 @@ ItemDeleting.addEventListener("submit", async function(event) {
 
     if (!rowToDeleteId) return;
 
-    try {
+    try{ 
         await sendData({ id: rowToDeleteId }, "DELETE");
         closeModalWarning();
         await fetchStudents(); // Оновлюємо дані з сервера після видалення

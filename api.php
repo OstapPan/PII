@@ -85,6 +85,7 @@ $stmt->execute([
     $data['gender'],
     $data['birthday'], 
     $data['id']
+    
 ]);
 
     echo json_encode(["status" => "updated"]);
