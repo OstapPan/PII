@@ -382,6 +382,24 @@ td{
    
 }
 
+.status-dot {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    vertical-align: middle;
+    border: 1px solid #8a8a8a;
+}
+
+.status-dot.offline {
+    background: #b8b8b8;
+}
+
+.status-dot.online {
+    background: #25b05a;
+    border-color: #16813f;
+}
+
 /* Форма */
 form {
     margin-top: 15px;
@@ -451,3 +469,330 @@ input[type="checkbox"] {
 
 /* стрілка */
 
+/* =========================================
+   СТИЛІ ДЛЯ СТОРІНКИ MESSAGES
+   ========================================= */
+
+#MessagesMainContent {
+    margin-left: 160px; /* Відступ, щоб не перекривалось боковим меню #Navigation */
+    padding: 20px 40px;
+    margin-top: 20px;
+}
+
+.page-title {
+    font-size: 28px;
+    font-weight: normal;
+    margin-bottom: 30px;
+}
+
+.chat-container {
+    display: flex;
+    gap: 30px;
+    max-width: 950px;
+}
+
+/* --- Ліва колонка (Список чатів) --- */
+.chat-sidebar {
+    width: 250px;
+    border: 1px solid #b3b3b3;
+    padding: 15px;
+    background: #fff;
+}
+
+.chat-sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: bold;
+    color: #555;
+    margin-bottom: 20px;
+}
+
+.new-chat-btn {
+    cursor: pointer;
+    font-weight: normal;
+}
+
+.chat-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    border-radius: 4px;
+    background-color: #cfcfcf; /* Сірий фон неактивних чатів */
+    cursor: pointer;
+}
+
+.chat-item .chat-student-icon {
+    flex: 0 0 36px;
+}
+
+.chat-item.active {
+    background-color: #a7a3cc; /* Фіолетовий фон активного чату */
+}
+
+.chat-item .avatar {
+    margin-right: 15px; /* Перевизначаємо відступ з ваших базових стилів */
+}
+
+.chat-name {
+    font-size: 14px;
+    color: #333;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --- Права колонка (Вікно чату) --- */
+.chat-window {
+    flex: 1;
+    border: 1px solid #b3b3b3;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    min-height: 450px;
+}
+
+.chat-header h3 {
+    text-align: left;
+    margin: 0;
+    font-size: 16px;
+    color: #444;
+}
+
+.chat-members-section {
+    margin-top: 15px;
+    margin-bottom: 25px;
+}
+
+.chat-members-section strong, 
+.chat-messages-container strong {
+    font-size: 14px;
+    color: #555;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.chat-members-list {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.chat-members-list .avatar {
+    margin-right: 0;
+}
+
+.add-member-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #cfcfcf;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* --- Зона повідомлень --- */
+.chat-messages-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.message-row {
+    display: flex;
+    align-items: flex-end; /* Вирівнювання по низу, щоб хвостик бабла вказував на аватар */
+    gap: 15px;
+}
+
+.message-row.received {
+    justify-content: flex-start;
+}
+
+.message-row.sent {
+    justify-content: flex-end;
+}
+
+.msg-author {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.msg-author .avatar {
+    margin-right: 0; /* Прибираємо стандартний margin для центрування імені */
+}
+
+.author-name {
+    font-size: 10px;
+    margin-top: 5px;
+    color: #333;
+}
+
+.msg-bubble {
+    padding: 15px;
+    border-radius: 4px;
+    min-width: 250px;
+    min-height: 18px;
+    height: auto;
+    overflow-wrap: anywhere;
+}
+
+/* Хвостик для вхідного (сірого) повідомлення */
+.received-bubble {
+    background-color: #cfcfcf;
+    position: relative;
+    margin-bottom: 15px; /* Піднімаємо бабл над іменем */
+}
+.received-bubble::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -10px;
+    transform: translateY(-50%);
+    border-width: 5px 10px 5px 0;
+    border-style: solid;
+    border-color: transparent #cfcfcf transparent transparent;
+}
+
+/* Хвостик для відправленого (фіолетового) повідомлення */
+.sent-bubble {
+    background-color: #a7a3cc;
+    position: relative;
+    margin-bottom: 10px;
+}
+.sent-bubble::after {
+    content: "";
+    position: absolute;
+      top: 50%;
+    right: -10px;
+    transform: translateY(-50%);
+    border-width: 5px 0 5px 10px;
+    border-style: solid;
+    border-color: transparent transparent transparent #a7a3cc;
+}
+
+/* --- Зона вводу повідомлення (Input) --- */
+.chat-input-wrapper {
+    display: flex;
+    align-items: center;
+    border: 1px solid #b3b3b3;
+    border-radius: 8px;
+    padding: 10px 15px;
+    margin-top: auto;
+}
+
+.chat-input {
+    flex: 1;
+    border: 1px solid #d1d1d1; /* Внутрішня рамка інпута з макету */
+    outline: none;
+    padding: 12px;
+    border-radius: 4px;
+    margin-right: 15px;
+}   
+
+.send-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.member-option {
+    display: block;
+    margin: 6px 0;
+}
+
+.chat-member .avatar {
+    margin-right: 0;
+}
+
+.chat-member {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 36px;
+}
+
+.member-role {
+    margin-top: 4px;
+    font-size: 10px;
+    line-height: 1;
+    color: #555;
+}
+
+.add-member-control {
+    margin-left: 4px;
+}
+/* 1. Робимо обгортку дзвіночка точкою відліку для позиціонування */
+#MessageWrap {
+    position: relative; /* Це найважливіший рядок */
+    display: flex;
+    align-items: center;
+}
+
+/* 2. Налаштовуємо саме вікно випадаючого меню */
+#HoverMessage {
+    display: none; /* Ховаємо меню, поки на нього не навели курсор */
+    position: absolute;
+    top: 100%; /* Зміщуємо рівно під дзвіночок */
+    right: 0; /* Вирівнюємо по правому краю іконки */
+    margin-top: 10px; /* Робимо невеликий відступ від іконки */
+    
+    /* Краса віконця */
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    min-width: 250px;
+    max-height: 300px;
+    overflow-y: auto; /* Додаємо скрол, якщо повідомлень багато */
+    z-index: 1000; /* Гарантуємо, що меню буде поверх усіх інших елементів сайту */
+}
+
+/* 3. Показуємо меню при наведенні мишки на область дзвіночка */
+#MessageWrap:hover #HoverMessage {
+    display: block;
+}
+
+/* Додатково: покращуємо вигляд самих повідомлень всередині */
+.hover-msg-item {
+    padding: 12px 15px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 14px;
+    color: #333;
+    background-color: #fff;
+    transition: background-color 0.2s;
+}
+
+/* Робимо повідомлення трохи сірим при наведенні (ефект клікабельності) */
+.hover-msg-item:hover {
+    background-color: #f9f9f9;
+}
+
+.hover-msg-item:last-child {
+    border-bottom: none; /* Забираємо лінію в останнього повідомлення */
+}
+/* Робимо посилання гнучким, щоб воно рівно тримало іконку по центру */
+#Message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+/* Прибираємо базову лінію тексту під картинкою, щоб вона не "підстрибувала" */
+#MessageIcon {
+    display: block; 
+}

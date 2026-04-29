@@ -1,42 +1,55 @@
-const CACHE_NAME = "app-cache-v1";
+const CACHE_NAME = "app-cache-v2";
 const urlsToCache = [
     "/",
     "/index.html",
-   
     "/main.css",
     "/main.js"
 ];
 
-// INSTALL
 self.addEventListener("install", event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then(cache => {
-                console.log("Cache opened");
-                return cache.addAll(urlsToCache);
-            })
+            .then(cache => cache.addAll(urlsToCache))
+            .then(() => self.skipWaiting())
     );
 });
 
-// ACTIVATE
 self.addEventListener("activate", event => {
-    console.log("Service Worker activated");
+    event.waitUntil(
+        caches.keys()
+            .then(keys => Promise.all(
+                keys
+                    .filter(key => key !== CACHE_NAME)
+                    .map(key => caches.delete(key))
+            ))
+            .then(() => self.clients.claim())
+    );
 });
 
-// FETCH (кешування)
-self.addEventListener('fetch', event => {
-  
-  
-  
-  if (event.request.url.includes('api.php')) {
-    return; 
-  }
+self.addEventListener("fetch", event => {
+    const url = new URL(event.request.url);
 
-  
-  
-  event.respondWith(
-    fetch(event.request).catch(() => {
-      return caches.match(event.request);
-    })
-  );
+    if (
+        event.request.method !== "GET" ||
+        url.pathname.includes("/socket.io/") ||
+        url.pathname.endsWith("/api.php")
+    ) {
+        return;
+    }
+
+    event.respondWith(
+        fetch(event.request).catch(async () => {
+            const cachedResponse = await caches.match(event.request);
+
+            if (cachedResponse) {
+                return cachedResponse;
+            }
+
+            return new Response("Offline and resource is not cached", {
+                status: 503,
+                statusText: "Service Unavailable",
+                headers: { "Content-Type": "text/plain; charset=UTF-8" }
+            });
+        })
+    );
 });

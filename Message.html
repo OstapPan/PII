@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>LAB1 title</title>
+    <link rel="stylesheet" href="main.css">
+    
+</head>
+<body>
+
+<header>
+    <a  href="index.html"class="NewHtml" id="StudentsHeader"><span id="HeaderText">CMS</span></a>
+    <div id="Icons">
+       
+        <div id="MessageWrap">
+              
+            <img id="MessageIcon" src="https://www.svgrepo.com/show/488303/notification-bell.svg" alt="MessageIcon">
+          
+            <div id="HoverMessage" class="HoverIcons">
+            </div>
+            
+        </div>
+        <div id="IconWrap">
+        <img id="AcountImg"src="https://www.svgrepo.com/show/483912/person.svg" alt="your ac img">
+        <h4 id="NameUser"> James Bond</h4>
+        <div id="HoverAccount" class="HoverIcons"> <button class="HoverIconsBth">Profile</button> <button class="HoverIconsBth">Log out</button></div>
+        </div>
+    </div>
+
+</header>
+<div id="Navigation">
+<a  href="Dashboard.html"class="NewHtml" id="Dashboard" ><strong>Dashboard</strong></a>
+<a  href="index.html"class="NewHtml" id="Students">Students</a>
+<a href="Tasks.html" class="NewHtml" id="Tasks" >Tasks</a>
+</div>
+<div id="MessagesMainContent">
+    <h1 class="page-title">Messages</h1>
+    
+    <div class="chat-container">
+        <div class="chat-sidebar">
+            <div class="chat-sidebar-header">
+                <span>Chat room</span>
+                <span class="new-chat-btn">+ New chat room</span>
+            </div>
+        </div>
+
+        <div class="chat-window">
+            <div class="chat-header">
+                <h3>Select chat</h3>
+            </div>
+            
+            <div class="chat-members-section">
+                <strong>Members</strong>
+                <div class="chat-members-list">
+                    <div class="add-member-btn">+</div>
+                </div>
+            </div>
+
+            <div class="chat-messages-container">
+                <strong>Messages</strong>
+            </div>
+
+            <div class="chat-input-wrapper">
+                <input type="text" class="chat-input" placeholder="">
+                <button class="send-btn">
+                    <svg viewBox="0 0 24 24" width="24" height="24">
+                        <path fill="#a5a3a3" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<span id="overlay"></span>
+<div id="CreateGroupWindow" class="Windows">
+    <div id="AddFormHeaderDiv">
+        <h2>Create Group Chat</h2>
+        <button type="button" id="CloseCreateGroup" class="CloseModal">X</button>
+    </div>
+    <hr class="AddLine">
+    <input type="text" id="GroupRoomName" placeholder="Room Name" style="width:100%; padding: 8px; margin-bottom:15px;" required>
+    
+    <label><strong>Select Members:</strong></label>
+    <div id="GroupMembersList" style="max-height: 150px; overflow-y: auto; margin-bottom: 15px;">
+        </div>
+    <hr class="AddLine">
+    <div id="DivButhAddForm">
+        <button type="button" id="closeBtnCreateGroup">Cancel</button>
+        <button type="button" id="SubmitCreateGroup">Create</button>
+    </div>
+</div>
+
+<div id="AddMemberWindow" class="Windows">
+    <div id="AddFormHeaderDiv">
+        <h2>Add Member</h2>
+        <button type="button" id="CloseAddMember" class="CloseModal">X</button>
+    </div>
+    <hr class="AddLine">
+    <div class="custom-select" style="width: 100%; margin-bottom: 20px;">
+        <select id="SelectNewMember">
+            </select>
+    </div>
+    <hr class="AddLine">
+    <div id="DivButhAddForm">
+        <button type="button" id="closeBtnAddMember">Cancel</button>
+        <button type="button" id="SubmitAddMember">Add</button>
+    </div>
+</div>
+<div id="LoginWindow" class="Windows">
+    <div id="AddFormHeaderDiv">
+        <h2>Log In</h2>
+        <button type="button" id="CloseLogin" class="CloseModal">X</button>
+    </div>
+    <hr class="AddLine">
+    <div style="padding: 15px;">
+        <input type="text" id="LoginFirstName" placeholder="First Name (e.g. Ostap)" style="width:100%; padding: 8px; margin-bottom:15px;" required>
+        <input type="text" id="LoginLastName" placeholder="Last Name (e.g. Pankiv)" style="width:100%; padding: 8px; margin-bottom:15px;" required>
+    </div>
+    <hr class="AddLine">
+    <div id="DivButhAddForm">
+        <button type="button" id="closeBtnLogin">Cancel</button>
+        <button type="button" id="SubmitLogin">Log In</button>
+    </div>
+</div>
+    <script src="http://localhost:5502/socket.io/socket.io.js" onerror="console.error('Socket.IO не завантажився. Запусти Node server: node server.js');"></script>
+    <script src="main.js"></script>
+</body>

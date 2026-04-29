@@ -1,4 +1,4 @@
-const TableBody = document.getElementById("Students");
+const TableBody = document.querySelector("table#Students");
 const addBtn = document.getElementById("Addbth");
 const addWindow = document.getElementById("Addwindow");
 const warningWindow = document.getElementById("Warningwindow")
@@ -20,6 +20,7 @@ const ItemEditing = document.getElementById("EditForm");
 let currentPage = 1;
 const rowsPerPage = 5;
 let allStudents = []; // Глобальний масив для зберігання даних із сервера
+let onlineUsers = new Set();
 
 let rowToDeleteId = null;
 let rowToEditId = null;
@@ -56,7 +57,9 @@ async function fetchStudents() {
         
         if (result.status === "ok") {
             allStudents = result.data; // Зберігаємо дані в пам'яті
-            paginateTable(); // Оновлюємо таблицю
+            if (TableBody) {
+                paginateTable();
+            }
         }
     } catch (err) {
         console.error("Помилка завантаження студентів:", err);
@@ -94,12 +97,31 @@ function validateInput(input, value, message) {
 }
 
 function clearError(input) {
+    if (!input) return;
     input.addEventListener("input", () => {
         input.setCustomValidity("");
         input.style.borderColor = "black";
     });
 }
 ["Name", "Surname", "EName", "ESurname"].forEach(id => clearError(document.getElementById(id)));
+
+function normalizeStatusName(name) {
+    return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function isStudentOnline(fullName) {
+    return onlineUsers.has(normalizeStatusName(fullName));
+}
+
+function updateStatusIndicators() {
+    document.querySelectorAll('.status-dot[data-student-name]').forEach(dot => {
+        const isOnline = isStudentOnline(dot.dataset.studentName);
+        dot.classList.toggle('online', isOnline);
+        dot.classList.toggle('offline', !isOnline);
+        dot.title = isOnline ? 'online' : 'offline';
+        dot.setAttribute('aria-label', isOnline ? 'online' : 'offline');
+    });
+}
 
 // ================= УПРАВЛІННЯ МОДАЛЬНИМИ ВІКНАМИ =================
 function openModalAdd() {
@@ -149,21 +171,21 @@ function closeModalEdit() {
 }
 
 // Події закриття/відкриття
-addBtn.addEventListener("click", openModalAdd);
-closeBtnAdd.addEventListener("click", closeModalAdd);
-CloseAdd.addEventListener("click", closeModalAdd);
-closeBthWarning.addEventListener("click", closeModalWarning);
-CloseWarning.addEventListener("click", closeModalWarning);
-closeBthEdit.addEventListener("click", closeModalEdit);
-CloseEdit.addEventListener("click", closeModalEdit);
-overlay.addEventListener("click", () => {
+if (addBtn) addBtn.addEventListener("click", openModalAdd);
+if (closeBtnAdd) closeBtnAdd.addEventListener("click", closeModalAdd);
+if (CloseAdd) CloseAdd.addEventListener("click", closeModalAdd);
+if (closeBthWarning) closeBthWarning.addEventListener("click", closeModalWarning);
+if (CloseWarning) CloseWarning.addEventListener("click", closeModalWarning);
+if (closeBthEdit) closeBthEdit.addEventListener("click", closeModalEdit);
+if (CloseEdit) CloseEdit.addEventListener("click", closeModalEdit);
+if (overlay) overlay.addEventListener("click", () => {
     closeModalAdd(); closeModalWarning(); closeModalEdit();
 });
 
 // ================= ОБРОБКА ФОРМ (CRUD) =================
 
 // ДОДАВАННЯ (POST)
-AddForm.addEventListener("submit", async function(event) {
+if (AddForm) AddForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const Nameinput = document.getElementById("Name");
@@ -208,7 +230,7 @@ AddForm.addEventListener("submit", async function(event) {
 });
 
 // РЕДАГУВАННЯ (PUT)
-ItemEditing.addEventListener("submit", async function(event) {
+if (ItemEditing) ItemEditing.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const EnameInput = document.getElementById("EName");
@@ -249,7 +271,7 @@ ItemEditing.addEventListener("submit", async function(event) {
 });
 
 // ВИДАЛЕННЯ (DELETE)
-ItemDeleting.addEventListener("submit", async function(event) {
+if (ItemDeleting) ItemDeleting.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     if (!rowToDeleteId) return;
@@ -306,7 +328,13 @@ function paginateTable() {
         });
 
         const status = document.createElement("td");
-        status.textContent = "offline";
+        const statusDot = document.createElement("span");
+        const isOnline = isStudentOnline(fullName);
+        statusDot.className = `status-dot ${isOnline ? 'online' : 'offline'}`;
+        statusDot.dataset.studentName = fullName;
+        statusDot.title = isOnline ? "online" : "offline";
+        statusDot.setAttribute("aria-label", isOnline ? "online" : "offline");
+        status.appendChild(statusDot);
         row.appendChild(status);
 
         const tdActions = document.createElement("td");
@@ -353,21 +381,811 @@ function updatePaginationButtons(totalRows) {
     }
 }
 
-document.getElementById("prevbutbox").onclick = () => {
+const prevPageBtn = document.getElementById("prevbutbox");
+if (prevPageBtn) prevPageBtn.onclick = () => {
     if (currentPage > 1) {
         currentPage--;
         paginateTable();
     }
 };
 
-document.getElementById("nextbutbox").onclick = () => {
+const nextPageBtn = document.getElementById("nextbutbox");
+if (nextPageBtn) nextPageBtn.onclick = () => {
     const totalPages = Math.ceil(allStudents.length / rowsPerPage);
     if (currentPage < totalPages) {
         currentPage++;
         paginateTable();
     }
 };
+document.addEventListener('DOMContentLoaded', () => {
+    if (document.querySelector('.chat-sidebar')) return;
+    // 1. Ініціалізація підключення
+    // (Перевіряємо, чи підключена бібліотека io)
+    if (typeof io === 'undefined') return; 
+    
+    const socket = io('http://localhost:5502');
 
+    // 2. Отримання імені поточного користувача з шапки
+ 
+    const nameUserElement = document.getElementById('NameUser');
+    let currentUser = localStorage.getItem('currentUser');
+    
+    // Якщо в пам'яті нічого немає, беремо з шапки. Якщо є - оновлюємо ім'я в шапці.
+    if (!currentUser) {
+        currentUser = nameUserElement ? nameUserElement.innerText.trim() : 'Unknown User';
+    } else if (nameUserElement) {
+        nameUserElement.innerText = currentUser; 
+    }
+    // Реєструємо користувача на сервері
+    socket.emit('register_user', currentUser);
+
+    socket.on('online_users', (users) => {
+        onlineUsers = new Set(users.map(normalizeStatusName));
+        updateStatusIndicators();
+    });
+
+    // 3. Елементи сторінки чату (якщо ми на сторінці Message.html)
+    const chatContainer = document.querySelector('.chat-messages-container');
+    const chatInput = document.querySelector('.chat-input');
+    const sendBtn = document.querySelector('.send-btn');
+    const hoverMessageWrap = document.getElementById('HoverMessage');
+
+    // 4. Відправка повідомлення (якщо ми у вікні чату)
+    if (sendBtn && chatInput) {
+        // Відправка по кліку на кнопку
+        sendBtn.addEventListener('click', sendMessage);
+        
+        // Відправка по натисканню клавіші Enter
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    }
+
+    function sendMessage() {
+        const text = chatInput.value.trim();
+        if (!text) return;
+
+        // Шукаємо активний чат у боковій панелі, щоб дізнатися отримувача
+        const activeChat = document.querySelector('.chat-item.active .chat-name');
+        // Якщо вибрано Admin, відправляємо йому, інакше всім ('all')
+        const recipient = activeChat ? activeChat.innerText.trim() : 'all';
+
+        const messageData = {
+            to: recipient,
+            text: text
+        };
+
+        // Відправляємо на сервер
+        socket.emit('send_message', messageData);
+        
+        // Очищаємо інпут
+        chatInput.value = '';
+    }
+
+    // 5. Отримання повідомлень від сервера
+    socket.on('receive_message', (payload) => {
+        /* payload: { from: '...', text: '...', timestamp: '...' } */
+        const isMine = payload.from === currentUser;
+
+        // --- А. Оновлення головного вікна чату (якщо воно є на сторінці) ---
+        if (chatContainer) {
+            const messageRow = document.createElement('div');
+            messageRow.className = `message-row ${isMine ? 'sent' : 'received'}`;
+            
+            if (isMine) {
+                messageRow.innerHTML = `
+                    <div class="msg-bubble sent-bubble">${payload.text}</div>
+                    <div class="msg-author">
+                        <div class="avatar"></div>
+                        <span class="author-name">Me</span>
+                    </div>
+                `;
+            } else {
+                messageRow.innerHTML = `
+                    <div class="msg-author">
+                        <div class="avatar"></div>
+                        <span class="author-name">${payload.from}</span>
+                    </div>
+                    <div class="msg-bubble received-bubble">${payload.text}</div>
+                `;
+            }
+            
+            chatContainer.appendChild(messageRow);
+            // Скролимо вікно чату вниз
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // --- Б. Оновлення повідомлень у випадаючому списку (дзвіночок) ---
+        if (hoverMessageWrap && !isMine) {
+            const miniMessage = document.createElement('div');
+            miniMessage.className = 'message';
+            
+            miniMessage.innerHTML = `
+                <div class="avatar"></div>
+                <div class="bubble">
+                    <span><b>${payload.from}:</b> ${payload.text.substring(0, 20)}${payload.text.length > 20 ? '...' : ''}</span>
+                </div>
+            `;
+            
+            // Додаємо нове повідомлення на самий верх списку
+            hoverMessageWrap.insertBefore(miniMessage, hoverMessageWrap.firstChild);
+            
+            // Якщо повідомлень більше 4, видаляємо найстаріше, щоб не розтягувати меню
+            if (hoverMessageWrap.children.length > 4) {
+                hoverMessageWrap.removeChild(hoverMessageWrap.lastChild);
+            }
+        }
+    });
+
+    // 6. Зміна активного чату (для лівої панелі списку чатів)
+    const chatItems = document.querySelectorAll('.chat-item');
+    chatItems.forEach(item => {
+        item.addEventListener('click', function() {
+            // Знімаємо клас active з усіх
+            chatItems.forEach(el => el.classList.remove('active'));
+            // Додаємо на натиснутий
+            this.classList.add('active');
+            
+            // Міняємо заголовок чату
+            const chatHeaderTitle = document.querySelector('.chat-header h3');
+            const chatName = this.querySelector('.chat-name').innerText;
+            if (chatHeaderTitle) {
+                chatHeaderTitle.innerText = `Chat room ${chatName}`;
+            }
+        });
+    });
+});
+document.addEventListener('DOMContentLoaded', async () => {
+   if (typeof io === 'undefined') return;
+    const socket = io('http://localhost:5502');// 2. Правильне отримання імені поточного користувача з пам'яті
+    const nameUserElement = document.getElementById('NameUser');
+    let currentUser = localStorage.getItem('currentUser');
+    
+    // Якщо в пам'яті нічого немає, беремо з шапки. Якщо є - оновлюємо ім'я в шапці.
+    if (!currentUser) {
+        currentUser = nameUserElement ? nameUserElement.innerText.trim() : 'Unknown User';
+    } else if (nameUserElement) {
+        nameUserElement.innerText = currentUser; 
+    }
+    socket.emit('register_user', currentUser);
+
+    const chatContainer = document.querySelector('.chat-messages-container');
+    const chatSidebar = document.querySelector('.chat-sidebar');
+    const chatInput = document.querySelector('.chat-input');
+    const sendBtn = document.querySelector('.send-btn');
+    const chatHeaderTitle = document.querySelector('.chat-header h3');
+
+    let activeChatId = null; // Зберігає ім'я студента АБО id групової кімнати
+    let isGroupChat = false; 
+
+    // --- 1. ЗАВАНТАЖЕННЯ СПИСКУ СТУДЕНТІВ ---
+    await fetchStudents(); // Функція з вашого main.js, яка заповнює масив allStudents
+
+    if (chatSidebar) {
+        // Очищаємо список (залишаємо тільки шапку)
+        const headerSidebar = chatSidebar.querySelector('.chat-sidebar-header');
+        chatSidebar.innerHTML = '';
+        chatSidebar.appendChild(headerSidebar);
+
+        // Додаємо кожного студента (окрім себе) як приватний чат
+        allStudents.forEach(student => {
+            const fullName = `${student.name} ${student.surname}`;
+            if (fullName !== currentUser) {
+                addChatToSidebar(fullName, fullName, false);
+            }
+        });
+    }
+
+    // --- 2. ВІДПРАВКА ПОВІДОМЛЕНЬ ---
+    if (sendBtn && chatInput) {
+        sendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    }
+
+    function sendMessage() {
+        const text = chatInput.value.trim();
+        if (!text || !activeChatId) return;
+
+        socket.emit('send_message', {
+            to: activeChatId,
+            text: text,
+            isGroup: isGroupChat
+        });
+        chatInput.value = '';
+    }
+
+    // --- 3. ОТРИМАННЯ ПОВІДОМЛЕНЬ ---
+    socket.on('receive_message', (payload) => {
+        // Показуємо повідомлення, тільки якщо воно стосується відкритого чату
+        if (payload.to === activeChatId || (payload.to === currentUser && payload.from === activeChatId)) {
+            const isMine = payload.from === currentUser;
+            const messageRow = document.createElement('div');
+            messageRow.className = `message-row ${isMine ? 'sent' : 'received'}`;
+            
+            if (isMine) {
+                messageRow.innerHTML = `
+                    <div class="msg-bubble sent-bubble">${payload.text}</div>
+                    <div class="msg-author"><div class="avatar"></div><span class="author-name">Me</span></div>
+                `;
+            } else {
+                messageRow.innerHTML = `
+                    <div class="msg-author"><div class="avatar"></div><span class="author-name">${payload.from}</span></div>
+                    <div class="msg-bubble received-bubble">${payload.text}</div>
+                `;
+            }
+            chatContainer.appendChild(messageRow);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+    });
+
+    // --- 4. РОБОТА З ГРУПАМИ (МОДАЛЬНІ ВІКНА) ---
+    const createGroupBtn = document.querySelector('.new-chat-btn');
+    const createGroupWindow = document.getElementById('CreateGroupWindow');
+    const groupMembersList = document.getElementById('GroupMembersList');
+
+    if (createGroupBtn) {
+        createGroupBtn.addEventListener('click', () => {
+            // Наповнюємо список чекбоксів студентів для нової групи
+            groupMembersList.innerHTML = '';
+            allStudents.forEach(student => {
+                const fullName = `${student.name} ${student.surname}`;
+                if (fullName !== currentUser) {
+                    groupMembersList.innerHTML += `
+                        <label style="display:block; margin:5px 0;">
+                            <input type="checkbox" value="${fullName}" class="group-member-cb"> ${fullName}
+                        </label>`;
+                }
+            });
+            createGroupWindow.classList.add('active');
+            document.getElementById('overlay').classList.add('active');
+        });
+    }
+
+    // Кнопка створення групи
+    const submitCreateGroup = document.getElementById('SubmitCreateGroup');
+    if (submitCreateGroup) {
+        submitCreateGroup.addEventListener('click', () => {
+            const roomName = document.getElementById('GroupRoomName').value;
+            const checkboxes = document.querySelectorAll('.group-member-cb:checked');
+            const members = Array.from(checkboxes).map(cb => cb.value);
+
+            if (roomName && members.length > 0) {
+                socket.emit('create_group', { roomName, members });
+                createGroupWindow.classList.remove('active');
+                document.getElementById('overlay').classList.remove('active');
+            } else {
+                alert('Введіть назву та виберіть учасників!');
+            }
+        });
+    }
+
+    // Слухаємо додавання нових груп з сервера
+    socket.on('room_added', (group) => {
+        addChatToSidebar(group.id, group.name, true, group.admin);
+    });
+
+    // Оновлення групи (якщо додали когось)
+    socket.on('group_updated', (group) => {
+        if (activeChatId === group.id) {
+            renderChatMembers(group);
+        }
+    });
+
+    // --- 5. ДОПОМІЖНІ ФУНКЦІЇ UI ---
+    function addChatToSidebar(id, displayName, isGroup, adminName = null) {
+        if (!chatSidebar) return;
+        const chatItem = document.createElement('div');
+        chatItem.className = 'chat-item';
+        chatItem.innerHTML = `<div class="avatar"></div><span class="chat-name">${displayName} ${isGroup ? '(Group)' : ''}</span>`;
+        
+        chatItem.addEventListener('click', function() {
+            document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));
+            this.classList.add('active');
+            activeChatId = id;
+            isGroupChat = isGroup;
+            chatHeaderTitle.innerText = `Chat with ${displayName}`;
+            
+            // Очищуємо поле повідомлень (спрощений варіант, без завантаження історії)
+            chatContainer.querySelectorAll('.message-row').forEach(msg => msg.remove());
+
+            // Якщо це група, малюємо учасників
+            const membersSection = document.querySelector('.chat-members-section');
+            if (isGroupChat) {
+                membersSection.style.display = 'block';
+                // Тимчасово показуємо кнопку '+', сервер нам надішле список через group_updated
+            } else {
+                membersSection.style.display = 'none'; // У приватному чаті немає учасників
+            }
+        });
+        chatSidebar.appendChild(chatItem);
+    }
+
+    // Додавання нових учасників у відкритій групі (Модальне вікно)
+    const addMemberBtn = document.querySelector('.add-member-btn');
+    const addMemberWindow = document.getElementById('AddMemberWindow');
+    if (addMemberBtn) {
+        addMemberBtn.addEventListener('click', () => {
+            const select = document.getElementById('SelectNewMember');
+            select.innerHTML = '';
+            allStudents.forEach(student => {
+                const fullName = `${student.name} ${student.surname}`;
+                if (fullName !== currentUser) {
+                    select.innerHTML += `<option value="${fullName}">${fullName}</option>`;
+                }
+            });
+            addMemberWindow.classList.add('active');
+            document.getElementById('overlay').classList.add('active');
+        });
+    }
+
+    const submitAddMember = document.getElementById('SubmitAddMember');
+    if (submitAddMember) {
+        submitAddMember.addEventListener('click', () => {
+            const newMember = document.getElementById('SelectNewMember').value;
+            if (activeChatId && isGroupChat) {
+                socket.emit('add_to_group', { roomId: activeChatId, newMember: newMember });
+                addMemberWindow.classList.remove('active');
+                document.getElementById('overlay').classList.remove('active');
+            }
+        });
+    }
+
+    // Закриття модальних вікон чату
+    document.querySelectorAll('#CloseCreateGroup, #closeBtnCreateGroup, #CloseAddMember, #closeBtnAddMember').forEach(btn => {
+        btn.addEventListener('click', () => {
+            createGroupWindow.classList.remove('active');
+            addMemberWindow.classList.remove('active');
+            document.getElementById('overlay').classList.remove('active');
+        });
+    });
+});
 // ================= ЗАПУСК =================
 // При завантаженні сторінки одразу отримуємо дані з бази
+document.addEventListener('DOMContentLoaded', async () => {
+    const chatSidebar = document.querySelector('.chat-sidebar');
+    const chatContainer = document.querySelector('.chat-messages-container');
+    const chatInput = document.querySelector('.chat-input');
+    const sendBtn = document.querySelector('.send-btn');
+    const chatHeaderTitle = document.querySelector('.chat-header h3');
+
+    if (!chatSidebar || !chatContainer || !chatInput || !sendBtn || typeof io === 'undefined') {
+        return;
+    }
+
+    const socket = io('http://localhost:5502');
+    const currentUser = getCurrentChatUser();
+    const groupChatsById = new Map();
+    const renderedChats = new Set();
+    let activeChatId = null;
+    let activeChatIsGroup = false;
+
+    socket.emit('register_user', currentUser);
+    await fetchStudents();
+    renderPrivateChats();
+
+    sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') sendMessage();
+    });
+
+    document.querySelector('.new-chat-btn')?.addEventListener('click', openCreateGroupWindow);
+    document.getElementById('SubmitCreateGroup')?.addEventListener('click', createGroup);
+    document.querySelector('.add-member-btn')?.addEventListener('click', openAddMemberWindow);
+    document.getElementById('SubmitAddMember')?.addEventListener('click', addMemberToActiveGroup);
+
+    document.querySelectorAll('#CloseCreateGroup, #closeBtnCreateGroup, #CloseAddMember, #closeBtnAddMember').forEach(button => {
+        button.addEventListener('click', closeChatModals);
+    });
+
+    socket.on('groups_list', (groups) => groups.forEach(upsertGroupChat));
+    socket.on('room_added', upsertGroupChat);
+    socket.on('group_updated', upsertGroupChat);
+    socket.on('chat_error', (message) => alert(message));
+    socket.on('online_users', (users) => {
+        onlineUsers = new Set(users.map(normalizeStatusName));
+        updateStatusIndicators();
+    });
+
+    socket.on('messages_loaded', ({ chatId, isGroup, messages, group }) => {
+        if (group) groupChatsById.set(group.id, group);
+        if (chatId !== activeChatId || Boolean(isGroup) !== activeChatIsGroup) return;
+
+        clearMessages();
+        messages.forEach(renderMessage);
+        renderMembers();
+    });
+
+    socket.on('receive_message', (message) => {
+        addNotification(message);
+
+        const privateMatch = !message.isGroup && !activeChatIsGroup &&
+            (message.from === activeChatId || message.to === activeChatId);
+        const groupMatch = message.isGroup && activeChatIsGroup && message.to === activeChatId;
+
+        if (privateMatch || groupMatch) {
+            renderMessage(message);
+        }
+    });
+
+    function renderPrivateChats() {
+        const header = chatSidebar.querySelector('.chat-sidebar-header');
+        chatSidebar.innerHTML = '';
+        if (header) chatSidebar.appendChild(header);
+
+        getAvailableStudents().forEach(student => {
+            if (!isCurrentUser(student.fullName)) {
+                addChatToSidebar({
+                    id: student.fullName,
+                    title: student.fullName,
+                    isGroup: false
+                });
+            }
+        });
+
+        document.querySelector('.chat-item')?.click();
+    }
+
+    function getAvailableStudents() {
+        return allStudents
+            .map(student => ({
+                id: student.id,
+                fullName: getStudentFullName(student)
+            }))
+            .filter(student => student.fullName);
+    }
+
+    function getCurrentChatUser() {
+        const params = new URLSearchParams(window.location.search);
+        const userFromUrl = params.get('student') || params.get('user');
+        const nameUserElement = document.getElementById('NameUser');
+        const user = normalizeChatName(userFromUrl || nameUserElement?.innerText || 'Unknown User');
+
+        if (nameUserElement) {
+            nameUserElement.textContent = user;
+        }
+
+        return user;
+    }
+
+    function getStudentFullName(student) {
+        return normalizeChatName(`${student.name || ''} ${student.surname || ''}`);
+    }
+
+    function normalizeChatName(name) {
+        return String(name || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function isCurrentUser(studentName) {
+        return normalizeChatName(studentName).toLowerCase() === currentUser.toLowerCase();
+    }
+
+    function upsertGroupChat(group) {
+        if (!group || !group.id) return;
+
+        groupChatsById.set(group.id, group);
+        addChatToSidebar({ id: group.id, title: group.name, isGroup: true });
+
+        if (activeChatId === group.id) {
+            renderMembers();
+        }
+    }
+
+    function addChatToSidebar({ id, title, isGroup }) {
+        const key = `${isGroup ? 'group' : 'private'}:${id}`;
+        if (renderedChats.has(key)) {
+            const name = chatSidebar.querySelector(`[data-chat-key="${key}"] .chat-name`);
+            if (name) name.textContent = isGroup ? `${title} (group)` : title;
+            return;
+        }
+
+        renderedChats.add(key);
+        const item = document.createElement('div');
+        item.className = 'chat-item';
+        item.dataset.chatKey = key;
+        item.dataset.chatId = id;
+        item.dataset.group = String(isGroup);
+
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar chat-student-icon';
+        const name = document.createElement('span');
+        name.className = 'chat-name chat-student-fullname';
+        name.textContent = isGroup ? `${title} (group)` : title;
+
+        item.append(avatar, name);
+        item.addEventListener('click', () => selectChat(id, title, isGroup));
+        chatSidebar.appendChild(item);
+    }
+
+    function selectChat(id, title, isGroup) {
+        activeChatId = id;
+        activeChatIsGroup = isGroup;
+
+        document.querySelectorAll('.chat-item').forEach(item => item.classList.remove('active'));
+        document.querySelector(`[data-chat-id="${CSS.escape(id)}"][data-group="${String(isGroup)}"]`)?.classList.add('active');
+
+        chatHeaderTitle.textContent = isGroup ? `Chat room ${title}` : `Chat with ${title}`;
+        clearMessages();
+        renderMembers();
+        socket.emit('load_messages', { chatId: id, isGroup });
+    }
+
+    function clearMessages() {
+        chatContainer.querySelectorAll('.message-row').forEach(row => row.remove());
+    }
+
+    function renderMessage(message) {
+        const isMine = message.from === currentUser;
+        const row = document.createElement('div');
+        row.className = `message-row ${isMine ? 'sent' : 'received'}`;
+
+        const author = document.createElement('div');
+        author.className = 'msg-author';
+        const avatar = document.createElement('div');
+        avatar.className = 'avatar';
+        const authorName = document.createElement('span');
+        authorName.className = 'author-name';
+        authorName.textContent = isMine ? currentUser : message.from;
+        author.append(avatar, authorName);
+
+        const bubble = document.createElement('div');
+        bubble.className = `msg-bubble ${isMine ? 'sent-bubble' : 'received-bubble'}`;
+        bubble.textContent = message.text;
+
+        if (isMine) {
+            row.append(bubble, author);
+        } else {
+            row.append(author, bubble);
+        }
+
+        chatContainer.appendChild(row);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    function sendMessage() {
+        const text = chatInput.value.trim();
+        if (!text || !activeChatId) return;
+
+        socket.emit('send_message', { to: activeChatId, text, isGroup: activeChatIsGroup });
+        chatInput.value = '';
+    }
+
+    function renderMembers() {
+        const section = document.querySelector('.chat-members-section');
+        const list = document.querySelector('.chat-members-list');
+        const addBtn = document.querySelector('.add-member-btn');
+
+        if (!section || !list || !addBtn) return;
+
+        if (!activeChatIsGroup) {
+            section.style.display = 'none';
+            return;
+        }
+
+        const group = groupChatsById.get(activeChatId);
+        section.style.display = 'block';
+        list.innerHTML = '';
+
+        const members = Array.from(new Set(group?.members || []));
+        list.dataset.memberCount = String(members.length);
+
+        members.forEach(member => {
+            const memberWrap = document.createElement('div');
+            memberWrap.className = 'chat-member';
+            memberWrap.title = member;
+
+            const avatar = document.createElement('div');
+            avatar.className = 'avatar member-avatar';
+
+            memberWrap.appendChild(avatar);
+
+            if (member === group?.admin) {
+                const role = document.createElement('span');
+                role.className = 'member-role';
+                role.textContent = 'адмін';
+                memberWrap.appendChild(role);
+            }
+
+            list.appendChild(memberWrap);
+        });
+
+        if (group?.admin === currentUser) {
+            addBtn.classList.add('add-member-control');
+            addBtn.title = 'Add member';
+            list.appendChild(addBtn);
+            addBtn.style.display = 'flex';
+        } else {
+            addBtn.style.display = 'none';
+        }
+    }
+
+    function openCreateGroupWindow() {
+        fillMembersCheckboxes();
+        document.getElementById('CreateGroupWindow')?.classList.add('active');
+        document.getElementById('overlay')?.classList.add('active');
+    }
+
+    function fillMembersCheckboxes() {
+        const membersList = document.getElementById('GroupMembersList');
+        if (!membersList) return;
+
+        membersList.innerHTML = '';
+        getAvailableStudents().forEach(student => {
+            if (isCurrentUser(student.fullName)) return;
+
+            const label = document.createElement('label');
+            label.className = 'member-option';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.value = student.fullName;
+            checkbox.className = 'group-member-cb';
+            label.append(checkbox, document.createTextNode(` ${student.fullName}`));
+            membersList.appendChild(label);
+        });
+    }
+
+    function createGroup() {
+        const nameInput = document.getElementById('GroupRoomName');
+        const roomName = nameInput?.value.trim();
+        const members = Array.from(document.querySelectorAll('.group-member-cb:checked')).map(cb => cb.value);
+
+        if (!roomName || members.length === 0) {
+            alert('Enter room name and select students.');
+            return;
+        }
+
+        socket.emit('create_group', { roomName, members });
+        if (nameInput) nameInput.value = '';
+        closeChatModals();
+    }
+
+    function openAddMemberWindow() {
+        const group = groupChatsById.get(activeChatId);
+        if (!group || group.admin !== currentUser) return;
+
+        const select = document.getElementById('SelectNewMember');
+        if (!select) return;
+
+        select.innerHTML = '';
+        getAvailableStudents().forEach(student => {
+            if (isCurrentUser(student.fullName) || group.members.includes(student.fullName)) return;
+
+            const option = document.createElement('option');
+            option.value = student.fullName;
+            option.textContent = student.fullName;
+            select.appendChild(option);
+        });
+
+        document.getElementById('AddMemberWindow')?.classList.add('active');
+        document.getElementById('overlay')?.classList.add('active');
+    }
+
+    function addMemberToActiveGroup() {
+        const newMember = document.getElementById('SelectNewMember')?.value;
+        if (activeChatId && activeChatIsGroup && newMember) {
+            socket.emit('add_to_group', { roomId: activeChatId, newMember });
+        }
+        closeChatModals();
+    }
+
+    function closeChatModals() {
+        document.getElementById('CreateGroupWindow')?.classList.remove('active');
+        document.getElementById('AddMemberWindow')?.classList.remove('active');
+        document.getElementById('overlay')?.classList.remove('active');
+    }
+
+    function addNotification(message) {
+        const hoverMessageWrap = document.getElementById('HoverMessage');
+        if (!hoverMessageWrap || message.from === currentUser) return;
+
+        const miniMessage = document.createElement('div');
+        miniMessage.className = 'message';
+        miniMessage.innerHTML = '<div class="avatar"></div><div class="bubble"><span></span></div>';
+        miniMessage.querySelector('span').textContent = `${message.from}: ${message.text.slice(0, 30)}`;
+        hoverMessageWrap.prepend(miniMessage);
+
+        while (hoverMessageWrap.children.length > 4) {
+            hoverMessageWrap.removeChild(hoverMessageWrap.lastChild);
+        }
+    }
+});
+document.addEventListener('DOMContentLoaded', () => {
+    // --- 1. АВТОРИЗАЦІЯ ЧЕРЕЗ LOCALSTORAGE ---
+    // Перевіряємо, чи є збережений користувач (за замовчуванням 'Guest')
+    let currentUser = localStorage.getItem('currentUser') || 'Guest';
+    
+    const nameUserElement = document.getElementById('NameUser');
+    const authBtn = document.getElementById('AuthBtn');
+    
+    // Оновлюємо ім'я в шапці
+    if (nameUserElement) {
+        nameUserElement.innerText = currentUser;
+    }
+    
+    // Міняємо текст кнопки залежно від того, чи ми авторизовані
+    if (authBtn) {
+        authBtn.innerText = currentUser === 'Guest' ? 'Log in' : 'Log out';
+    }
+
+    // Реєструємо користувача на Socket.IO
+    if (typeof io !== 'undefined' && currentUser !== 'Guest') {
+        const socket = io();
+        socket.emit('register_user', currentUser);
+        
+        // --- 2. ВІДОБРАЖЕННЯ СТАТУСУ В ТАБЛИЦІ ---
+        // Слухаємо оновлення онлайн-користувачів з сервера
+        socket.on('online_users', (usersArray) => {
+            const onlineUsersSet = new Set(usersArray);
+            
+            // Якщо ми на сторінці з таблицею (index.html)
+            const tableRows = document.querySelectorAll("#Students tr[data-id]");
+            tableRows.forEach(row => {
+                const nameCell = row.cells[2].innerText.trim(); // Колонка Name
+                const statusCell = row.cells[5]; // Колонка Status
+                
+                if (onlineUsersSet.has(nameCell)) {
+                    statusCell.innerText = 'online';
+                    statusCell.style.color = '#28a745'; // Зелений колір
+                    statusCell.style.fontWeight = 'bold';
+                } else {
+                    statusCell.innerText = 'offline';
+                    statusCell.style.color = '#dc3545'; // Червоний колір
+                    statusCell.style.fontWeight = 'normal';
+                }
+            });
+        });
+    }
+
+    // --- 3. ЛОГІКА КНОПКИ LOG IN / LOG OUT ---
+    const loginWindow = document.getElementById('LoginWindow');
+    const overlay = document.getElementById('overlay');
+
+    if (authBtn) {
+        authBtn.addEventListener('click', () => {
+            if (authBtn.innerText === 'Log out') {
+                // Виходимо з акаунту
+                localStorage.removeItem('currentUser');
+                location.reload(); // Перезавантажуємо сторінку
+            } else {
+                // Відкриваємо вікно входу
+                loginWindow.classList.add('active');
+                if (overlay) overlay.classList.add('active');
+            }
+        });
+    }
+
+    // --- 4. ПІДТВЕРДЖЕННЯ ВХОДУ ---
+    const submitLogin = document.getElementById('SubmitLogin');
+    if (submitLogin) {
+        submitLogin.addEventListener('click', () => {
+            const fName = document.getElementById('LoginFirstName').value.trim();
+            const lName = document.getElementById('LoginLastName').value.trim();
+            const fullName = `${fName} ${lName}`;
+
+            // Перевіряємо, чи існує такий студент в базі (allStudents)
+            const userExists = allStudents.some(s => `${s.name} ${s.surname}` === fullName);
+            
+            if (userExists) {
+                // Зберігаємо користувача
+                localStorage.setItem('currentUser', fullName);
+                loginWindow.classList.remove('active');
+                if (overlay) overlay.classList.remove('active');
+                
+                // Перезавантажуємо сторінку, щоб застосувалися зміни для нового користувача
+                location.reload(); 
+            } else {
+                alert('Користувача не знайдено! Перевірте правильність введеного імені та прізвища.');
+            }
+        });
+    }
+
+    // Закриття вікна логіну
+    document.querySelectorAll('#CloseLogin, #closeBtnLogin').forEach(btn => {
+        btn.addEventListener('click', () => {
+            loginWindow.classList.remove('active');
+            if (overlay) overlay.classList.remove('active');
+        });
+    });
+});
 fetchStudents();

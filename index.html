@@ -14,39 +14,22 @@
     <div id="Icons">
        
         <div id="MessageWrap">
-              
+              <a  href="Message.html"class="NewHtml" id="Message">
             <img id="MessageIcon" src="https://www.svgrepo.com/show/488303/notification-bell.svg" alt="MessageIcon">
-          
-            <div id="HoverMessage" class="HoverIcons">
-               
-            <div class="message">
-         <div class="avatar"></div>
-          <div class="bubble">
-               <span>Admin</span>
-        </div>
-             </div>
-
-              <div class="message">
-           <div class="avatar"></div>
-         <div class="bubble">
-            <span>John K.</span>
-         </div>
-                </div>
-
-        <div class="message">
-         <div class="avatar"></div>
-          <div class="bubble">
-            <span>Ann S.</span>
-          </div>
+          </a>
+            <div id="HoverMessage" class="HoverIcons">                
             </div>
 
-            </div>
-            
-        </div>
+           </div>
+
         <div id="IconWrap">
+            
         <img id="AcountImg"src="https://www.svgrepo.com/show/483912/person.svg" alt="your ac img">
         <h4 id="NameUser"> James Bond</h4>
-        <div id="HoverAccount" class="HoverIcons"> <button class="HoverIconsBth">Profile</button> <button class="HoverIconsBth">Log out</button></div>
+        <div id="HoverAccount" class="HoverIcons"> 
+    <button class="HoverIconsBth">Profile</button> 
+    <button class="HoverIconsBth" id="AuthBtn">Log in</button>
+</div>
         </div>
     </div>
 
@@ -221,9 +204,24 @@
     <div class="box" id="box4"><button class="box" id="butbox4">4</button></div>
     <div class="box" id="nextbox"><button class="box" id="nextbutbox">></button></div>
 </div>
-
+<div id="LoginWindow" class="Windows">
+    <div id="AddFormHeaderDiv">
+        <h2>Log In</h2>
+        <button type="button" id="CloseLogin" class="CloseModal">X</button>
+    </div>
+    <hr class="AddLine">
+    <div style="padding: 15px;">
+        <input type="text" id="LoginFirstName" placeholder="First Name (e.g. Ostap)" style="width:100%; padding: 8px; margin-bottom:15px;" required>
+        <input type="text" id="LoginLastName" placeholder="Last Name (e.g. Pankiv)" style="width:100%; padding: 8px; margin-bottom:15px;" required>
+    </div>
+    <hr class="AddLine">
+    <div id="DivButhAddForm">
+        <button type="button" id="closeBtnLogin">Cancel</button>
+        <button type="button" id="SubmitLogin">Log In</button>
+    </div>
 </div>
-
+</div>
+    <script src="http://localhost:5502/socket.io/socket.io.js" onerror="console.error('Socket.IO не завантажився. Запусти Node server: node server.js');"></script>
     <script src="main.js"> </script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </body>
