@@ -417,7 +417,9 @@ document.addEventListener('DOMContentLoaded', () => {
         nameUserElement.innerText = currentUser; 
     }
     // Реєструємо користувача на сервері
+    if (socket) {
     socket.emit('register_user', currentUser);
+}
 
     socket.on('online_users', (users) => {
         onlineUsers = new Set(users.map(normalizeStatusName));
@@ -674,73 +676,41 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     // --- 5. ДОПОМІЖНІ ФУНКЦІЇ UI ---
-    function addChatToSidebar(id, displayName, isGroup, adminName = null) {
-        if (!chatSidebar) return;
-        const chatItem = document.createElement('div');
-        chatItem.className = 'chat-item';
-        chatItem.innerHTML = `<div class="avatar"></div><span class="chat-name">${displayName} ${isGroup ? '(Group)' : ''}</span>`;
+   function addChatToSidebar(id, displayName, isGroup, adminName = null) {
+    if (!chatSidebar) return;
+
+    // --- ФІКС: ПЕРЕВІРКА НА ДУБЛІКАТИ ---
+    // Шукаємо, чи вже є елемент з таким id у списку
+    const existingItem = chatSidebar.querySelector(`.chat-item[data-id="${id}"]`);
+    if (existingItem) {
+        return; // Якщо чат вже відрендерено — перериваємо функцію, не створюємо копію
+    }
+    // ------------------------------------
+
+    const chatItem = document.createElement('div');
+    chatItem.className = 'chat-item';
+    chatItem.dataset.id = id; // Обов'язково додаємо ідентифікатор, щоб потім його знаходити
+
+    chatItem.innerHTML = `<div class="avatar"></div><span class="chat-name">${displayName} ${isGroup ? '(Group)' : ''}</span>`;
+    
+    chatItem.addEventListener('click', function() {
+        document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));
+        this.classList.add('active');
+        activeChatId = id;
+        isGroupChat = isGroup;
+        chatHeaderTitle.innerText = `Chat with ${displayName}`;
         
-        chatItem.addEventListener('click', function() {
-            document.querySelectorAll('.chat-item').forEach(el => el.classList.remove('active'));
-            this.classList.add('active');
-            activeChatId = id;
-            isGroupChat = isGroup;
-            chatHeaderTitle.innerText = `Chat with ${displayName}`;
-            
-            // Очищуємо поле повідомлень (спрощений варіант, без завантаження історії)
-            chatContainer.querySelectorAll('.message-row').forEach(msg => msg.remove());
+        chatContainer.querySelectorAll('.message-row').forEach(msg => msg.remove());
 
-            // Якщо це група, малюємо учасників
-            const membersSection = document.querySelector('.chat-members-section');
-            if (isGroupChat) {
-                membersSection.style.display = 'block';
-                // Тимчасово показуємо кнопку '+', сервер нам надішле список через group_updated
-            } else {
-                membersSection.style.display = 'none'; // У приватному чаті немає учасників
-            }
-        });
-        chatSidebar.appendChild(chatItem);
-    }
-
-    // Додавання нових учасників у відкритій групі (Модальне вікно)
-    const addMemberBtn = document.querySelector('.add-member-btn');
-    const addMemberWindow = document.getElementById('AddMemberWindow');
-    if (addMemberBtn) {
-        addMemberBtn.addEventListener('click', () => {
-            const select = document.getElementById('SelectNewMember');
-            select.innerHTML = '';
-            allStudents.forEach(student => {
-                const fullName = `${student.name} ${student.surname}`;
-                if (fullName !== currentUser) {
-                    select.innerHTML += `<option value="${fullName}">${fullName}</option>`;
-                }
-            });
-            addMemberWindow.classList.add('active');
-            document.getElementById('overlay').classList.add('active');
-        });
-    }
-
-    const submitAddMember = document.getElementById('SubmitAddMember');
-    if (submitAddMember) {
-        submitAddMember.addEventListener('click', () => {
-            const newMember = document.getElementById('SelectNewMember').value;
-            if (activeChatId && isGroupChat) {
-                socket.emit('add_to_group', { roomId: activeChatId, newMember: newMember });
-                addMemberWindow.classList.remove('active');
-                document.getElementById('overlay').classList.remove('active');
-            }
-        });
-    }
-
-    // Закриття модальних вікон чату
-    document.querySelectorAll('#CloseCreateGroup, #closeBtnCreateGroup, #CloseAddMember, #closeBtnAddMember').forEach(btn => {
-        btn.addEventListener('click', () => {
-            createGroupWindow.classList.remove('active');
-            addMemberWindow.classList.remove('active');
-            document.getElementById('overlay').classList.remove('active');
-        });
+        const membersSection = document.querySelector('.chat-members-section');
+        if (isGroupChat) {
+            membersSection.style.display = 'block';
+        } else {
+            membersSection.style.display = 'none'; 
+        }
     });
-});
+    chatSidebar.appendChild(chatItem);
+}
 // ================= ЗАПУСК =================
 // При завантаженні сторінки одразу отримуємо дані з бази
 document.addEventListener('DOMContentLoaded', async () => {
@@ -1091,101 +1061,52 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 });
 document.addEventListener('DOMContentLoaded', () => {
-    // --- 1. АВТОРИЗАЦІЯ ЧЕРЕЗ LOCALSTORAGE ---
-    // Перевіряємо, чи є збережений користувач (за замовчуванням 'Guest')
     let currentUser = localStorage.getItem('currentUser') || 'Guest';
-    
     const nameUserElement = document.getElementById('NameUser');
     const authBtn = document.getElementById('AuthBtn');
-    
-    // Оновлюємо ім'я в шапці
-    if (nameUserElement) {
-        nameUserElement.innerText = currentUser;
-    }
-    
-    // Міняємо текст кнопки залежно від того, чи ми авторизовані
-    if (authBtn) {
-        authBtn.innerText = currentUser === 'Guest' ? 'Log in' : 'Log out';
-    }
-
-    // Реєструємо користувача на Socket.IO
-    if (typeof io !== 'undefined' && currentUser !== 'Guest') {
-        const socket = io();
-        socket.emit('register_user', currentUser);
-        
-        // --- 2. ВІДОБРАЖЕННЯ СТАТУСУ В ТАБЛИЦІ ---
-        // Слухаємо оновлення онлайн-користувачів з сервера
-        socket.on('online_users', (usersArray) => {
-            const onlineUsersSet = new Set(usersArray);
-            
-            // Якщо ми на сторінці з таблицею (index.html)
-            const tableRows = document.querySelectorAll("#Students tr[data-id]");
-            tableRows.forEach(row => {
-                const nameCell = row.cells[2].innerText.trim(); // Колонка Name
-                const statusCell = row.cells[5]; // Колонка Status
-                
-                if (onlineUsersSet.has(nameCell)) {
-                    statusCell.innerText = 'online';
-                    statusCell.style.color = '#28a745'; // Зелений колір
-                    statusCell.style.fontWeight = 'bold';
-                } else {
-                    statusCell.innerText = 'offline';
-                    statusCell.style.color = '#dc3545'; // Червоний колір
-                    statusCell.style.fontWeight = 'normal';
-                }
-            });
-        });
-    }
-
-    // --- 3. ЛОГІКА КНОПКИ LOG IN / LOG OUT ---
     const loginWindow = document.getElementById('LoginWindow');
     const overlay = document.getElementById('overlay');
 
+    if (nameUserElement) nameUserElement.innerText = currentUser;
+    if (authBtn) authBtn.innerText = (currentUser === 'Guest') ? 'Log in' : 'Log out';
+
+    // Слухач для кнопки логіну/логауту
     if (authBtn) {
-        authBtn.addEventListener('click', () => {
-            if (authBtn.innerText === 'Log out') {
-                // Виходимо з акаунту
+        authBtn.onclick = (e) => {
+            e.preventDefault(); // На всякий випадок, щоб не перезавантажувати сторінку
+            if (currentUser !== 'Guest') {
                 localStorage.removeItem('currentUser');
-                location.reload(); // Перезавантажуємо сторінку
+                location.reload();
             } else {
-                // Відкриваємо вікно входу
                 loginWindow.classList.add('active');
-                if (overlay) overlay.classList.add('active');
+                overlay.classList.add('active');
             }
-        });
+        };
     }
 
-    // --- 4. ПІДТВЕРДЖЕННЯ ВХОДУ ---
+    // Підтвердження входу
     const submitLogin = document.getElementById('SubmitLogin');
     if (submitLogin) {
-        submitLogin.addEventListener('click', () => {
+        submitLogin.onclick = () => {
             const fName = document.getElementById('LoginFirstName').value.trim();
             const lName = document.getElementById('LoginLastName').value.trim();
             const fullName = `${fName} ${lName}`;
 
-            // Перевіряємо, чи існує такий студент в базі (allStudents)
+            // Перевіряємо, чи ми вже завантажили список студентів
+            if (allStudents.length === 0) {
+                alert("Дані ще завантажуються, зачекайте секунду...");
+                return;
+            }
+
             const userExists = allStudents.some(s => `${s.name} ${s.surname}` === fullName);
             
             if (userExists) {
-                // Зберігаємо користувача
                 localStorage.setItem('currentUser', fullName);
-                loginWindow.classList.remove('active');
-                if (overlay) overlay.classList.remove('active');
-                
-                // Перезавантажуємо сторінку, щоб застосувалися зміни для нового користувача
                 location.reload(); 
             } else {
-                alert('Користувача не знайдено! Перевірте правильність введеного імені та прізвища.');
+                alert('Студента не знайдено в базі!');
             }
-        });
+        };
     }
-
-    // Закриття вікна логіну
-    document.querySelectorAll('#CloseLogin, #closeBtnLogin').forEach(btn => {
-        btn.addEventListener('click', () => {
-            loginWindow.classList.remove('active');
-            if (overlay) overlay.classList.remove('active');
-        });
-    });
-});
+});});
 fetchStudents();
